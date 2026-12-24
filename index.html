@@ -1117,7 +1117,7 @@ const AudioFX = {
   },
   wind(speed) {
     if (!this.windGain) return;
-    const s = clamp((speed - 8) / 60, 0, 1);
+    const s = clamp((speed - 8) / 210, 0, 1);
     this.windGain.gain.setTargetAtTime(this.muted ? 0 : s * 0.22, this.ctx.currentTime, 0.1);
     this.windFilter.frequency.setTargetAtTime(300 + s * 1400, this.ctx.currentTime, 0.1);
   },
@@ -1204,7 +1204,9 @@ function swingDir(out) {
 function findAnchor(preferSide) {
   swingDir(tmpV);
   const dx = tmpV.x, dz = tmpV.z;
-  const list = nearbyBuildings(P.pos.x, P.pos.z, 190);
+  const spd = P.vel.length();
+  const reach = clamp(160 + Math.max(0, spd - 50) * 0.37, 160, 230);   // v5: reach further ahead when flying fast
+  const list = nearbyBuildings(P.pos.x, P.pos.z, reach + 20);
   let best = null, bestScore = -1e9;
   for (const b of list) {
     const top = b.top;
@@ -1223,20 +1225,20 @@ function findAnchor(preferSide) {
     const ay = Math.min(top - 1.5, P.pos.y + 34);
     const vx = ax - P.pos.x, vy = ay - P.pos.y, vz = az - P.pos.z;
     const dist = Math.hypot(vx, vy, vz);
-    if (dist < 10 || dist > 160) continue;
+    if (dist < 10 || dist > reach) continue;
     const hd = Math.hypot(vx, vz) || 1;
     const fwd = (vx * dx + vz * dz) / hd;
     if (fwd < 0.2 && hd > 14) continue;
     const side = (vx * dz - vz * dx) / hd;
     const lateral = Math.abs(side);
-    let score = fwd * 2.4 + lateral * 1.2 + Math.min(vy, 40) * 0.02 - Math.abs(dist - 60) * 0.012;
+    let score = fwd * 2.4 + lateral * 1.2 + Math.min(vy, 40) * 0.02 - Math.abs(dist - (60 + (reach - 160) * 0.35)) * 0.012;
     if (fwd > 0.985) score -= 0.6;
     if (preferSide && Math.sign(side) === preferSide) score += 0.35;
     if (score > bestScore) { bestScore = score; best = { x: ax, y: ay, z: az, dist, side }; }
   }
   if (!best) {
     // forgiving fallback over an open street / park / water / above the rooftops: sky anchor ahead and above
-    const d = 50;
+    const d = 50 + (reach - 160) * 0.3;
     const sideOff = 10 * (preferSide || 1);
     best = { x: P.pos.x + dx * d + dz * sideOff, y: P.pos.y + 30, z: P.pos.z + dz * d - dx * sideOff, dist: 58, side: preferSide || 1, sky: true };
   }
@@ -1266,7 +1268,7 @@ function startSwing() {
     P.state = 'air';
   }
   const d = P.pos.distanceTo(P.anchor);
-  P.rope = clamp(d * 0.99, 10, 95);
+  P.rope = clamp(d * 0.99, 10, 240);
   // smooth re-attach: keep momentum. Only the part of velocity heading straight away from the anchor
   // (which the taut rope would cancel anyway) is trimmed a little; tangential speed is preserved.
   tmpV2.copy(P.pos).sub(P.anchor);
@@ -1313,13 +1315,13 @@ function releaseSwing(boost) {
       // Spider-Man slingshot: the built-up swing momentum converts into a forward + upward launch
       let dx, dz;
       if (hs > 3) { dx = P.vel.x / hs; dz = P.vel.z / hs; } else { headingVec(tmpV); dx = tmpV.x; dz = tmpV.z; }
-      const fwdBoost = clamp(peak * 0.2, 6, 17);
+      const fwdBoost = clamp(peak * 0.42, 14, 70);          // v5: much stronger forward slingshot
       P.vel.x += dx * fwdBoost; P.vel.z += dz * fwdBoost;
-      const upImpulse = clamp(9 + peak * 0.36, 16, 36);
-      P.vel.y = Math.max(P.vel.y, 0) * 0.5 + upImpulse;
-      if (P.vel.y > 40) P.vel.y = 40;
+      const upImpulse = clamp(18 + peak * 0.42, 28, 82);
+      P.vel.y = Math.max(P.vel.y, 0) * 0.55 + upImpulse;
+      if (P.vel.y > 82) P.vel.y = 82;
       const sp2 = P.vel.length();
-      if (sp2 > 105) P.vel.multiplyScalar(105 / sp2);
+      if (sp2 > 260) P.vel.multiplyScalar(260 / sp2);
       P.releaseFlip = P.releaseFlipDur;   // acrobatic release flip
       AudioFX.whoosh();
     } else {
@@ -1470,9 +1472,9 @@ function updatePlayer(dt) {
       if (sp0 > 3) tmpV2.copy(P.vel).multiplyScalar(1 / sp0); else headingVec(tmpV2);
       headingVec(tmpV);
       tmpV2.lerp(tmpV, 0.25).normalize();
-      const maxBoost = 88;
-      if (sp0 < maxBoost) P.vel.addScaledVector(tmpV2, 46 * dt);
-      P.vel.y += (P.state === 'swing' ? 4 : 9) * dt;
+      const maxBoost = 220;                                   // v5: thrusters match the high-momentum feel
+      if (sp0 < maxBoost) P.vel.addScaledVector(tmpV2, 120 * dt);
+      P.vel.y += (P.state === 'swing' ? 8 : 16) * dt;
     }
     P.boosting = boosting;
 
@@ -1491,23 +1493,23 @@ function updatePlayer(dt) {
       tmpV2.copy(P.pos).sub(P.anchor);
       const rl = tmpV2.length() || 1;
       const bottomness = clamp(-tmpV2.y / rl, 0, 1);          // ~1 when hanging straight below the anchor
-      if (P.vel.y < 1.5 && s3 < 90) {
+      if (P.vel.y < 1.5 && s3 < 235) {
         const descend = clamp((1.5 - P.vel.y) / 18, 0.2, 1);  // stronger while actually falling
-        P.vel.y -= (9 + 13 * bottomness) * descend * dt;       // extra downward pull on the way down
-        const accel = (20 + 32 * bottomness) * (0.5 + 0.5 * descend);
+        P.vel.y -= (22 + 34 * bottomness) * descend * dt;      // v5: much stronger downward whip on the way down
+        const accel = (55 + 95 * bottomness) * (0.5 + 0.5 * descend);
         const spNow = P.vel.length();
         if (spNow > 2) P.vel.multiplyScalar(1 + (accel * dt) / spNow);   // push along the tangent of travel
       }
       P.swingPeak = Math.max(P.swingPeak || 0, P.vel.length());
       // cap swing energy generously (fast, exhilarating arcs) while still preventing loops over the anchor
       const e = 0.5 * P.vel.lengthSq() + G_SWING * P.pos.y;
-      const eMax = G_SWING * (P.anchor.y - 6) + 0.5 * 62 * 62;
+      const eMax = G_SWING * (P.anchor.y - 6) + 0.5 * 240 * 240;
       if (e > eMax) { const k = Math.sqrt(Math.max(0.05, (eMax - G_SWING * P.pos.y) / Math.max(0.5 * P.vel.lengthSq(), 0.01))); if (k < 1) P.vel.multiplyScalar(Math.max(k, 0.9)); }
       const spSwing = P.vel.length();
-      if (spSwing > 95) P.vel.multiplyScalar(95 / spSwing);
+      if (spSwing > 240) P.vel.multiplyScalar(240 / spSwing);
     } else {
-      // air drag
-      const drag = 0.08;
+      // air drag: v5 very low so momentum carries and stacks across chained swings
+      const drag = 0.012;
       P.vel.x -= P.vel.x * drag * dt; P.vel.z -= P.vel.z * drag * dt;
       // slight forward assist in air to keep things flowing
       if (hSpeed < 16) { headingVec(tmpV); P.vel.addScaledVector(tmpV, 6 * dt); }
@@ -1515,16 +1517,20 @@ function updatePlayer(dt) {
 
     // speed clamp
     const sp = P.vel.length();
-    if (sp > 110) P.vel.multiplyScalar(110 / sp);
+    if (sp > 260) P.vel.multiplyScalar(260 / sp);
 
-    P.pos.addScaledVector(P.vel, dt);
+    const travel = P.vel.length() * dt;
+    const nSub = travel > 3 ? Math.min(32, Math.ceil(travel / 3)) : 1;
+    const sdt = dt / nSub;
+    for (let k = 0; k < nSub; k++) {
+    P.pos.addScaledVector(P.vel, sdt);
 
     if (P.state === 'swing') {
       // pendulum constraint
       tmpV2.copy(P.pos).sub(P.anchor);
       let d = tmpV2.length();
       // reel in while slack so the web goes taut and the arc starts right away
-      if (d < P.rope - 0.01) P.rope = Math.max(d, P.rope - 30 * dt);
+      if (d < P.rope - 0.01) P.rope = Math.max(d, P.rope - 30 * sdt);
       if (d > P.rope) {
         tmpV2.multiplyScalar(1 / d);
         P.pos.copy(P.anchor).addScaledVector(tmpV2, P.rope);
@@ -1563,14 +1569,27 @@ function updatePlayer(dt) {
         P.airTime = 0;
       }
     }
+    if (P.state === 'ground') break;
+    }   // end high-speed substeps
   }
 
-  // world bounds: soft turn-back at the far edges
-  const lim = CITY_HALF + 140;
-  if (P.pos.x > lim) { P.pos.x = lim; P.vel.x = -Math.abs(P.vel.x) * 0.5 - 5; }
-  if (P.pos.x < -lim) { P.pos.x = -lim; P.vel.x = Math.abs(P.vel.x) * 0.5 + 5; }
-  if (P.pos.z < -lim) { P.pos.z = -lim; P.vel.z = Math.abs(P.vel.z) * 0.5 + 5; }
-  if (P.pos.z > WATER_Z + 900) { P.pos.z = WATER_Z + 900; P.vel.z = -Math.abs(P.vel.z) * 0.5 - 5; }
+  // world bounds: v5 wide margin with a smooth turn-back (no jarring bounce at high speed)
+  const lim = CITY_HALF + 420;
+  const softEdge = (axis, lo, hi) => {
+    const margin = 260;
+    const v = P.vel[axis], c = P.pos[axis];
+    if (c > hi - margin && v > 0) {
+      const t = clamp((c - (hi - margin)) / margin, 0, 1);
+      P.vel[axis] = lerp(v, -(Math.abs(v) * 0.6 + 14), Math.min(0.5, t * t * 0.5 + t * 8 * dt));
+    } else if (c < lo + margin && v < 0) {
+      const t = clamp((lo + margin - c) / margin, 0, 1);
+      P.vel[axis] = lerp(v, Math.abs(v) * 0.6 + 14, Math.min(0.5, t * t * 0.5 + t * 8 * dt));
+    }
+    if (P.pos[axis] > hi) { P.pos[axis] = hi; P.vel[axis] = -Math.abs(P.vel[axis]) * 0.3; }
+    if (P.pos[axis] < lo) { P.pos[axis] = lo; P.vel[axis] = Math.abs(P.vel[axis]) * 0.3; }
+  };
+  softEdge('x', -lim, lim);
+  softEdge('z', -lim, WATER_Z + 1200);
   if (P.pos.y < -30) respawn();
 
   updateHeroPose(dt);
@@ -1919,8 +1938,8 @@ function updateCamera(dt) {
     camPitch += (wantPitch - camPitch) * damp(1.2, dt);
   }
 
-  const sf = clamp(sp / 90, 0, 1);
-  const dist = 8.0 + sf * 4.5 + (P.state === 'ground' ? -0.5 : 0);
+  const sf = clamp(sp / 230, 0, 1);
+  const dist = 8.0 + sf * 10.0 + (P.state === 'ground' ? -0.5 : 0);
   const height = 3.2 + sf * 1.0;
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
   // orbit behind the hero: pitch > 0 puts the camera higher and looks down
@@ -1954,7 +1973,7 @@ function updateCamera(dt) {
   camRoll = lerp(camRoll, targetRoll, damp(4, dt));
   camera.rotateZ(camRoll);
 
-  const fovT = 62 + sf * 26 + (P.zipT > 0 ? 4 : 0) + (P.boosting && mode === 'play' ? 7 : 0);
+  const fovT = 62 + sf * 38 + (P.zipT > 0 ? 4 : 0) + (P.boosting && mode === 'play' ? 8 : 0);
   camera.fov = lerp(camera.fov, fovT * (h > w ? 1.12 : 1), damp(3, dt));
   camera.updateProjectionMatrix();
   sky.position.copy(camera.position);
@@ -1969,7 +1988,7 @@ const streaks = [];
 for (let i = 0; i < 46; i++) streaks.push({ a: Math.random() * Math.PI * 2, r: Math.random(), len: 0.08 + Math.random() * 0.15, v: 0.6 + Math.random() * 0.8 });
 let slOpacity = 0;
 function drawSpeedLines(dt, sp) {
-  const target = mode === 'play' ? clamp((sp - 36) / 48, 0, 1) * 0.9 : 0;
+  const target = mode === 'play' ? clamp((sp - 36) / 190, 0, 1) * 0.95 : 0;
   slOpacity = lerp(slOpacity, target, damp(4, dt));
   slCanvas.style.opacity = slOpacity.toFixed(3);
   if (slOpacity < 0.01) return;
