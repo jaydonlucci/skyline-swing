@@ -48,27 +48,54 @@
   #toast.show { opacity: 1; transform: translate(-50%, -12px); }
 
   /* Touch controls */
-  #controls { position: absolute; inset: 0; }
-  #swingBtn { position: absolute; right: calc(env(safe-area-inset-right, 0px) + 34px); bottom: calc(env(safe-area-inset-bottom, 0px) + 34px);
-    width: 150px; height: 150px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.26), rgba(255,90,78,.28) 70%);
-    border: 2px solid rgba(255,255,255,.45); color: #fff; text-align: center; pointer-events: none;
-    box-shadow: 0 0 30px rgba(255,90,78,.25), inset 0 0 24px rgba(255,255,255,.08); transition: transform .08s, background .1s; }
+  #controls { position: absolute; inset: 0; touch-action: none; }
+  .actbtn { position: absolute; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; text-align: center; pointer-events: auto; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none;
+    border: 2px solid rgba(255,255,255,.45); transition: transform .08s, background .1s, opacity .15s; }
+  #swingBtn { right: calc(env(safe-area-inset-right, 0px) + 22px); bottom: calc(env(safe-area-inset-bottom, 0px) + 26px);
+    width: 138px; height: 138px;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.26), rgba(255,90,78,.30) 70%);
+    box-shadow: 0 0 30px rgba(255,90,78,.25), inset 0 0 24px rgba(255,255,255,.08); }
   #swingBtn .big { font-size: 20px; font-weight: 900; letter-spacing: .08em; }
   #swingBtn .small { font-size: 11px; opacity: .85; letter-spacing: .12em; margin-top: 2px; }
-  #swingBtn.active { transform: scale(.93); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.4), rgba(255,90,78,.6) 70%); }
-  #zipBtn { position: absolute; right: calc(env(safe-area-inset-right, 0px) + 70px); bottom: calc(env(safe-area-inset-bottom, 0px) + 204px);
-    width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; pointer-events: auto; touch-action: none; cursor: pointer;
-    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.28), rgba(94,231,255,.3) 70%);
-    border: 2px solid rgba(255,255,255,.45); color: #fff; font-weight: 900; font-size: 17px; letter-spacing: .08em;
-    box-shadow: 0 0 22px rgba(94,231,255,.3); }
-  #zipBtn.active { transform: scale(.92); }
-  #zipBtn.cool { opacity: .45; }
-  #stick { position: absolute; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; opacity: 0; transition: opacity .15s;
-    background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.28); }
-  #stick.show { opacity: 1; }
-  #knob { position: absolute; width: 62px; height: 62px; margin: -31px 0 0 -31px; left: 50%; top: 50%; border-radius: 50%;
-    background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.6); }
+  #swingBtn.active { transform: scale(.93); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.4), rgba(255,90,78,.62) 70%); }
+  #boostBtn { right: calc(env(safe-area-inset-right, 0px) + 50px); bottom: calc(env(safe-area-inset-bottom, 0px) + 180px);
+    width: 86px; height: 86px; font-weight: 900; font-size: 15px; letter-spacing: .08em;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.28), rgba(94,231,255,.32) 70%);
+    box-shadow: 0 0 22px rgba(94,231,255,.32); }
+  #boostBtn .sub { font-size: 9px; opacity: .8; letter-spacing: .12em; margin-top: 1px; }
+  #boostBtn.active { transform: scale(.92); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.5), rgba(94,231,255,.75) 70%);
+    box-shadow: 0 0 34px rgba(94,231,255,.8); }
+  #jumpBtn { right: calc(env(safe-area-inset-right, 0px) + 172px); bottom: calc(env(safe-area-inset-bottom, 0px) + 62px);
+    width: 80px; height: 80px; font-weight: 900; font-size: 15px; letter-spacing: .08em;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.26), rgba(255,209,102,.30) 70%);
+    box-shadow: 0 0 20px rgba(255,209,102,.28); }
+  #jumpBtn .sub { font-size: 9px; opacity: .8; letter-spacing: .1em; margin-top: 1px; }
+  #jumpBtn.active { transform: scale(.92); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), rgba(255,209,102,.65) 70%); }
+  #jumpBtn.cool { opacity: .5; }
+
+  /* Gameboy-style D-pad */
+  #dpad { position: absolute; left: calc(env(safe-area-inset-left, 0px) + 24px); bottom: calc(env(safe-area-inset-bottom, 0px) + 30px);
+    width: 176px; height: 176px; pointer-events: auto; touch-action: none; cursor: pointer; opacity: .82; }
+  #dpad .arm { position: absolute; background: rgba(22, 28, 46, .62); border: 2px solid rgba(255,255,255,.38);
+    box-shadow: inset 0 0 14px rgba(255,255,255,.06), 0 4px 16px rgba(0,0,0,.3); transition: background .06s; }
+  #dpad .up, #dpad .down { left: 33.33%; width: 33.33%; height: 36%; }
+  #dpad .up { top: 0; border-radius: 14px 14px 4px 4px; border-bottom: none; }
+  #dpad .down { bottom: 0; border-radius: 4px 4px 14px 14px; border-top: none; }
+  #dpad .left, #dpad .right { top: 33.33%; height: 33.33%; width: 36%; }
+  #dpad .left { left: 0; border-radius: 14px 4px 4px 14px; border-right: none; }
+  #dpad .right { right: 0; border-radius: 4px 14px 14px 4px; border-left: none; }
+  #dpad .mid { position: absolute; left: 33.33%; top: 33.33%; width: 33.34%; height: 33.34%; background: rgba(22, 28, 46, .62);
+    border-left: 2px solid rgba(255,255,255,.38); border-right: 2px solid rgba(255,255,255,.38); }
+  #dpad .mid::after { content: ""; position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; margin: -17% 0 0 -17%; border-radius: 50%;
+    background: rgba(0,0,0,.28); box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
+  #dpad .arrow { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; color: rgba(255,255,255,.85); pointer-events: none; }
+  #dpad .up .arrow { padding-bottom: 18%; } #dpad .down .arrow { padding-top: 18%; }
+  #dpad .left .arrow { padding-right: 18%; } #dpad .right .arrow { padding-left: 18%; }
+  #dpad .arm.on { background: rgba(94, 231, 255, .55); }
+  #fpsTag { position: absolute; right: calc(env(safe-area-inset-right, 0px) + 16px); bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+    font-size: 10px; opacity: .45; font-variant-numeric: tabular-nums; }
+
   body.menu #hud { opacity: 0; }
   #hud { transition: opacity .3s; }
   #hint { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%);
@@ -104,7 +131,28 @@
   .best { margin-top: 10px; font-size: 13px; opacity: .75; }
   #err { position: fixed; inset: 0; display: none; place-items: center; padding: 30px; text-align: center; font-size: 18px; }
   @media (max-height: 560px) { .card { padding: 16px 20px; } .section { margin-top: 10px; } .bigbtn { margin-top: 12px; padding: 14px; } }
-  @media (max-width: 520px) { #swingBtn { width: 124px; height: 124px; right: 20px; bottom: 24px; } #zipBtn { right: 44px; bottom: 166px; width: 70px; height: 70px; } .stat { min-width: 68px; padding: 6px 10px; } .stat .val { font-size: 18px; } }
+  /* Portrait phones */
+  @media (max-width: 520px) {
+    #swingBtn { width: 112px; height: 112px; right: calc(env(safe-area-inset-right, 0px) + 16px); bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); }
+    #boostBtn { width: 72px; height: 72px; right: calc(env(safe-area-inset-right, 0px) + 36px); bottom: calc(env(safe-area-inset-bottom, 0px) + 146px); font-size: 13px; }
+    #jumpBtn { width: 66px; height: 66px; right: calc(env(safe-area-inset-right, 0px) + 138px); bottom: calc(env(safe-area-inset-bottom, 0px) + 44px); font-size: 13px; }
+    #dpad { width: 146px; height: 146px; left: calc(env(safe-area-inset-left, 0px) + 14px); bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
+    .stat { min-width: 62px; padding: 6px 9px; } .stat .val { font-size: 17px; }
+    .iconbtn { width: 42px; height: 42px; font-size: 19px; }
+    #topbtns { gap: 7px; }
+    #hint { font-size: 11px; }
+  }
+  /* Very narrow portrait phones: tuck JUMP above the D-pad side so nothing overlaps */
+  @media (max-width: 380px) {
+    #jumpBtn { right: auto; left: calc(env(safe-area-inset-left, 0px) + 52px); bottom: calc(env(safe-area-inset-bottom, 0px) + 184px); }
+  }
+  /* Short landscape phones */
+  @media (max-height: 460px) and (orientation: landscape) {
+    #swingBtn { width: 104px; height: 104px; }
+    #boostBtn { width: 68px; height: 68px; bottom: calc(env(safe-area-inset-bottom, 0px) + 140px); right: calc(env(safe-area-inset-right, 0px) + 40px); }
+    #jumpBtn { width: 64px; height: 64px; right: calc(env(safe-area-inset-right, 0px) + 136px); bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); }
+    #dpad { width: 140px; height: 140px; }
+  }
 </style>
 </head>
 <body class="menu">
@@ -119,17 +167,26 @@
   </div>
   <div id="combo">Combo x1</div>
   <div id="topbtns">
+    <button class="iconbtn glass" id="resetBtn" aria-label="Rooftop reset" title="Rooftop reset">🏠</button>
     <button class="iconbtn glass" id="muteBtn" aria-label="Mute audio">🔊</button>
     <button class="iconbtn glass" id="pauseBtn" aria-label="Settings / Pause">⏸</button>
   </div>
   <div id="ringhint"><div class="arrow"></div><div class="dist"></div></div>
   <div id="toast">RING!</div>
   <div id="controls">
-    <div id="stick"><div id="knob"></div></div>
-    <div id="swingBtn"><span class="big">SWING</span><span class="small">HOLD</span></div>
-    <div id="zipBtn">ZIP</div>
+    <div id="dpad" aria-label="D-pad">
+      <div class="arm up" data-d="u"><span class="arrow">▲</span></div>
+      <div class="arm down" data-d="d"><span class="arrow">▼</span></div>
+      <div class="arm left" data-d="l"><span class="arrow">◀</span></div>
+      <div class="arm right" data-d="r"><span class="arrow">▶</span></div>
+      <div class="mid"></div>
+    </div>
+    <div class="actbtn" id="swingBtn"><span class="big">SWING</span><span class="small">HOLD</span></div>
+    <div class="actbtn" id="boostBtn"><span>BOOST</span><span class="sub">HOLD</span></div>
+    <div class="actbtn" id="jumpBtn"><span>JUMP</span><span class="sub">ZIP IN AIR</span></div>
   </div>
-  <div id="hint" class="glass">Hold right to Swing • Drag left to Steer • Tap Zip</div>
+  <div id="fpsTag"></div>
+  <div id="hint" class="glass">D-pad to move • Hold SWING • Hold BOOST to speed up • JUMP</div>
 </div>
 
 <div class="overlay" id="startOverlay">
@@ -138,7 +195,8 @@
     <div class="tag">Open-world web swinging</div>
     <div class="section"><div class="title">Suit</div><div class="choices" id="suitChoices"></div></div>
     <div class="section"><div class="title">Sky</div><div class="choices three" id="todChoices"></div></div>
-    <div class="controls-hint"><b>Hold right</b> to Swing • <b>Drag left</b> to Steer<br><b>Tap Zip</b> to launch toward a rooftop</div>
+    <div class="section"><div class="title">Graphics</div><div class="choices three" id="gfxChoices"></div></div>
+    <div class="controls-hint"><b>D-pad</b> to walk, run &amp; steer • <b>Hold SWING</b>, release to launch<br><b>Hold BOOST</b> for thruster speed • <b>JUMP</b> to leap (mid-air: web-zip)<br>Hit a building and you fall — fire a web to save yourself!</div>
     <button class="bigbtn" id="startBtn">Start Swinging</button>
     <div class="best" id="bestLine"></div>
   </div>
@@ -149,6 +207,7 @@
     <h2>Paused</h2>
     <div class="section"><div class="title">Suit</div><div class="choices" id="suitChoices2"></div></div>
     <div class="section"><div class="title">Sky</div><div class="choices three" id="todChoices2"></div></div>
+    <div class="section"><div class="title">Graphics</div><div class="choices three" id="gfxChoices2"></div></div>
     <button class="bigbtn" id="resumeBtn">Resume</button>
     <button class="bigbtn secondary" id="restartBtn">Restart from rooftop</button>
   </div>
@@ -791,12 +850,12 @@ const sunOffset = new THREE.Vector3();
 /* Hero                                                                */
 /* ------------------------------------------------------------------ */
 const SUITS = {
-  crimson: { name: 'Crimson Classic', a: 0xd8202f, b: 0x1f3fae, accent: 0x1a1a2a, eye: 0xffffff },
-  stealth: { name: 'Midnight Stealth', a: 0x1b1c24, b: 0x0e0f14, accent: 0xd8202f, eye: 0xff3b3b },
-  gold: { name: 'Cyber Gold', a: 0xf2b632, b: 0x1a1a1f, accent: 0x00e5ff, eye: 0x9ff6ff },
-  arctic: { name: 'Arctic Pulse', a: 0xeef4ff, b: 0x2aa7e0, accent: 0x2aa7e0, eye: 0x66e0ff }
+  cobalt: { name: 'Cobalt Armor', a: 0x1f5fe0, b: 0x123a8c, accent: 0x2b3240, eye: 0x7df9ff, glow: 0x5ee7ff },
+  crimson: { name: 'Crimson Armor', a: 0xb8202c, b: 0xd8a23a, accent: 0x3a2a22, eye: 0x9ff6ff, glow: 0x7df9ff },
+  stealth: { name: 'Stealth Armor', a: 0x2a2d36, b: 0x15171d, accent: 0x0d0e12, eye: 0xff4b4b, glow: 0xff5a4e },
+  gold: { name: 'Solar Gold Armor', a: 0xe0aa33, b: 0x8c2a1e, accent: 0x3a2c1a, eye: 0xbffcff, glow: 0x8ff4ff }
 };
-let suitKey = 'crimson';
+let suitKey = 'cobalt';
 
 const hero = new THREE.Group();           // world position + yaw
 const body = new THREE.Group();           // pitch / roll / flips
@@ -805,15 +864,17 @@ body.scale.setScalar(1.35);
 scene.add(hero);
 
 const suitMats = {
-  a: new THREE.MeshStandardMaterial({ color: 0xd8202f, roughness: 0.55 }),
-  b: new THREE.MeshStandardMaterial({ color: 0x1f3fae, roughness: 0.55 }),
-  accent: new THREE.MeshStandardMaterial({ color: 0x1a1a2a, roughness: 0.5 }),
-  eye: new THREE.MeshBasicMaterial({ color: 0xffffff })
+  a: new THREE.MeshStandardMaterial({ color: 0x1f5fe0, metalness: 0.75, roughness: 0.25 }),
+  b: new THREE.MeshStandardMaterial({ color: 0x123a8c, metalness: 0.75, roughness: 0.25 }),
+  accent: new THREE.MeshStandardMaterial({ color: 0x2b3240, metalness: 0.45, roughness: 0.55 }), // dark slate undersuit joints
+  eye: new THREE.MeshBasicMaterial({ color: 0x7df9ff }),
+  glow: new THREE.MeshBasicMaterial({ color: 0x5ee7ff })
 };
 function applySuit(key) {
   suitKey = key;
   const s = SUITS[key];
   suitMats.a.color.set(s.a); suitMats.b.color.set(s.b); suitMats.accent.color.set(s.accent); suitMats.eye.color.set(s.eye);
+  suitMats.glow.color.set(s.glow || s.eye);
   savePrefs(); refreshChoices();
 }
 
@@ -863,6 +924,79 @@ const parts = {};
     foot.position.set(0, -0.62, 0.08); shin.add(foot);
     if (sx < 0) { parts.armL = arm; parts.foreL = fore; parts.handL = hand; parts.thighL = thigh; parts.shinL = shin; }
     else { parts.armR = arm; parts.foreR = fore; parts.handR = hand; parts.thighR = thigh; parts.shinR = shin; }
+  }
+}
+// ---- armored suit details (Iron Man inspired) ----
+const thrusterNodes = [];
+const thrusterFlames = [];
+const flameMat = new THREE.MeshBasicMaterial({ color: 0x9ff6ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+const flameCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+function addFlame(parent, x, y, z, len, rad) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(rad, len, 10, 1, true), flameMat);
+  cone.position.y = -len / 2; cone.rotation.x = Math.PI; // tip pointing away down the limb (-Y)
+  g.add(cone);
+  const core = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.5, len * 0.7, 8, 1, true), flameCoreMat);
+  core.position.y = -len * 0.35; core.rotation.x = Math.PI;
+  g.add(core);
+  g.visible = false;
+  parent.add(g);
+  thrusterFlames.push(g);
+  return g;
+}
+{
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.5, 0.12), suitMats.b);
+  plate.position.set(0, 0.3, 0.27); body.add(plate);
+  const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.035, 8, 20), suitMats.a);
+  coreRing.position.set(0, 0.32, 0.34); body.add(coreRing);
+  const core = new THREE.Mesh(new THREE.CircleGeometry(0.105, 20), suitMats.glow);
+  core.position.set(0, 0.32, 0.345); body.add(core);
+  const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowSpriteTexture(), color: 0x7df9ff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+  coreGlow.scale.set(0.9, 0.9, 1); coreGlow.position.set(0, 0.32, 0.4); body.add(coreGlow);
+  parts.coreGlow = coreGlow;
+  const abs = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.26, 0.1), suitMats.b);
+  abs.position.set(0, -0.05, 0.27); body.add(abs);
+  const backPlate = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.1), suitMats.b);
+  backPlate.position.set(0, 0.26, -0.28); body.add(backPlate);
+
+  // sculpted angular helmet + faceplate + crest + glowing visor slit
+  parts.head.geometry = new THREE.SphereGeometry(0.31, 8, 6);
+  parts.head.scale.set(0.95, 1.1, 1.02);
+  const faceplate = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.36, 0.12), suitMats.b);
+  faceplate.position.set(0, 0.88, 0.25); body.add(faceplate);
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.14), suitMats.a);
+  jaw.position.set(0, 0.72, 0.24); body.add(jaw);
+  const crest = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.5), suitMats.b);
+  crest.position.set(0, 1.22, 0.0); body.add(crest);
+  for (const sx of [-1, 1]) {
+    const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.34), suitMats.a);
+    cheek.position.set(sx * 0.27, 0.9, 0.04); body.add(cheek);
+  }
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.07, 0.04), suitMats.glow);
+  visor.position.set(0, 0.95, 0.315); body.add(visor);
+  parts.visor = visor;
+
+  for (const sx of [-1, 1]) {
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.36), suitMats.b);
+    pad.position.set(sx * 0.5, 0.6, 0); pad.rotation.z = sx * -0.25; body.add(pad);
+    const fore = sx < 0 ? parts.foreL : parts.foreR;
+    const shin = sx < 0 ? parts.shinL : parts.shinR;
+    const thigh = sx < 0 ? parts.thighL : parts.thighR;
+    const gaunt = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.22), suitMats.a);
+    gaunt.position.y = -0.26; fore.add(gaunt);
+    const palm = new THREE.Mesh(new THREE.CircleGeometry(0.06, 12), suitMats.glow);
+    palm.position.set(0, -0.5, 0.1); fore.add(palm);
+    thrusterNodes.push(palm);
+    addFlame(fore, 0, -0.58, 0, 0.9, 0.13);
+    const thighPlate = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.42, 0.12), suitMats.a);
+    thighPlate.position.set(0, -0.32, 0.13); thigh.add(thighPlate);
+    const shinPlate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.4, 0.1), suitMats.b);
+    shinPlate.position.set(0, -0.3, 0.11); shin.add(shinPlate);
+    const sole = new THREE.Mesh(new THREE.CircleGeometry(0.08, 12), suitMats.glow);
+    sole.rotation.x = Math.PI / 2; sole.position.set(0, -0.7, 0.06); shin.add(sole);
+    thrusterNodes.push(sole);
+    addFlame(shin, 0, -0.7, 0.05, 1.3, 0.16);
   }
 }
 const FEET = 1.75 * 1.35; // distance from hero origin to feet
@@ -975,6 +1109,22 @@ const AudioFX = {
   zip() { this.noise(0.3, 'highpass', 1200, 3500, 0.4); this.tone(600, 0.25, 'sawtooth', 0.05, 1800); },
   chime(combo) { const base = 880 * Math.pow(1.0595, Math.min(combo, 12)); this.tone(base, 0.35, 'sine', 0.25); setTimeout(() => this.tone(base * 1.5, 0.4, 'sine', 0.18), 70); },
   land() { this.noise(0.15, 'lowpass', 600, 200, 0.3); },
+  thud() { this.noise(0.28, 'lowpass', 420, 90, 0.8); this.tone(110, 0.25, 'sine', 0.35, 45); },
+  thrustGain: null, thrustOsc: null,
+  thrust(on) {
+    if (!this.ctx) return;
+    if (!this.thrustGain) {
+      const o = this.ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 72;
+      const o2 = this.ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = 145;
+      const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520;
+      const g = this.ctx.createGain(); g.gain.value = 0;
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(this.master); o.start(); o2.start();
+      this.thrustGain = g; this.thrustOsc = o;
+    }
+    const t = this.ctx.currentTime;
+    this.thrustGain.gain.setTargetAtTime(on && !this.muted ? 0.12 : 0, t, on ? 0.08 : 0.15);
+    this.thrustOsc.frequency.setTargetAtTime(on ? 96 : 72, t, 0.2);
+  },
   wind(speed) {
     if (!this.windGain) return;
     const s = clamp((speed - 8) / 60, 0, 1);
@@ -988,11 +1138,13 @@ const AudioFX = {
 /* Preferences                                                         */
 /* ------------------------------------------------------------------ */
 function savePrefs() {
-  try { localStorage.setItem('skyline-swing-prefs', JSON.stringify({ suit: suitKey, tod: timeOfDay, muted: AudioFX.muted, best })); } catch (e) {}
+  try { localStorage.setItem('skyline-swing-prefs', JSON.stringify({ v: 2, suit: suitKey, tod: timeOfDay, muted: AudioFX.muted, best, gfx: gfxMode })); } catch (e) {}
 }
 let best = 0;
+let gfxMode = 'auto'; // auto | smooth | high
 function loadPrefs() {
-  try { const p = JSON.parse(localStorage.getItem('skyline-swing-prefs') || '{}'); if (SUITS[p.suit]) suitKey = p.suit; if (TIMES[p.tod]) timeOfDay = p.tod; AudioFX.muted = !!p.muted; best = p.best | 0; } catch (e) {}
+  try { const p = JSON.parse(localStorage.getItem('skyline-swing-prefs') || '{}'); if (p.v === 2 && SUITS[p.suit]) suitKey = p.suit; if (TIMES[p.tod]) timeOfDay = p.tod; AudioFX.muted = !!p.muted; best = p.best | 0;
+    if (p.gfx === 'auto' || p.gfx === 'smooth' || p.gfx === 'high') gfxMode = p.gfx; } catch (e) {}
 }
 loadPrefs();
 
@@ -1001,15 +1153,17 @@ loadPrefs();
 /* ------------------------------------------------------------------ */
 const P = {
   pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0,
-  state: 'ground',           // ground | air | swing | wall
+  state: 'ground',           // ground | air | swing | fall
   anchor: new THREE.Vector3(), rope: 0, swingHand: 1, swingTime: 0,
   groundY: 0, groundRef: null, coyote: 0,
   wallNormal: new THREE.Vector3(), wallTime: 0,
   flip: 0, flipAxis: 1, spin: 0,
   zipCd: 0, zipT: 0,
-  runPhase: 0, airTime: 0
+  runPhase: 0, airTime: 0,
+  stun: 0, crashCd: 0, crashes: 0
 };
-const G = 24;
+const G = 19;            // slightly lighter gravity for long canyon swoops
+const G_SWING = 21;
 const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3(), tmpV3 = new THREE.Vector3();
 
 function headingVec(out) { return out.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); }
@@ -1031,7 +1185,7 @@ function respawn() {
   P.pos.set(b.cx, b.top + FEET, b.cz - Math.min(6, (b.maxZ - b.minZ) / 4));
   P.vel.set(0, 0, 0); P.yaw = 0; P.state = 'ground'; P.groundY = b.top; P.groundRef = b;
   webMesh.visible = false; webGlow.visible = false;
-  swingHeld = false;
+  swingHeld = false; boostHeld = false; P.stun = 0; P.crashCd = 0;
   camInit = false;
 }
 
@@ -1047,7 +1201,7 @@ function findAnchor(preferSide) {
   let best = null, bestScore = -1e9;
   for (const b of list) {
     const top = b.top;
-    if (top < P.pos.y + 8) continue;
+    if (top < Math.max(12, P.pos.y - 45)) continue;   // lower buildings ahead are fine: they pull the arc down into the canyon
     // closest point on footprint to player
     const cx = clamp(P.pos.x, b.minX, b.maxX), cz = clamp(P.pos.z, b.minZ, b.maxZ);
     // choose a point on the face toward the player, near the top, biased toward the forward direction
@@ -1063,17 +1217,19 @@ function findAnchor(preferSide) {
       ax += ox / ol * 0.3; az += oz / ol * 0.3;
     }
     // blend toward the forward corner of the building for a nicer arc line
-    const ay = Math.min(top - 1.5, Math.max(P.pos.y + 30, top - 1.5));
+    // attach partway up the facade (not always the very top) so arcs swoop through the street canyons
+    // attach near the facade top, but never far above the hero; lower anchors make the hero swoop down between towers
+    const ay = Math.max(8, Math.min(top - 1.5, P.pos.y + 14));
     const vx = ax - P.pos.x, vy = ay - P.pos.y, vz = az - P.pos.z;
     const dist = Math.hypot(vx, vy, vz);
-    if (dist < 14 || dist > 165) continue;
+    if (dist < 12 || dist > 150) continue;
     const hd = Math.hypot(vx, vz) || 1;
     const fwd = (vx * dx + vz * dz) / hd;
     if (fwd < 0.15) continue;
     const side = (vx * dz - vz * dx) / hd; // lateral offset sign
     const hvx = vx / dist, hvz = vz / dist;
     const lateral = Math.abs(hvx * dz - hvz * dx); // sin of angle between rope and travel dir (horizontal)
-    let score = fwd * 2.2 + lateral * 1.6 + Math.min(vy, 90) * 0.02 - Math.abs(dist - 70) * 0.01;
+    let score = fwd * 2.2 + lateral * 1.6 - Math.max(0, vy) * 0.012 - Math.abs(dist - 60) * 0.01;
     if (fwd > 0.97) score -= 0.8;
     if (preferSide && Math.sign(side) === preferSide) score += 0.3;
     if (score > bestScore) { bestScore = score; best = { x: ax, y: ay, z: az, dist, side }; }
@@ -1081,7 +1237,7 @@ function findAnchor(preferSide) {
   if (!best) {
     // open area (park / water / low buildings): forgiving sky anchor ahead and above
     const d = 55;
-    best = { x: P.pos.x + dx * d * 0.8 + dz * 18, y: P.pos.y + 48, z: P.pos.z + dz * d * 0.8 - dx * 18, dist: 70, side: 1, sky: true };
+    best = { x: P.pos.x + dx * d * 0.8 + dz * 18, y: P.pos.y + 12, z: P.pos.z + dz * d * 0.8 - dx * 18, dist: 56, side: 1, sky: true };
   }
   return best;
 }
@@ -1095,7 +1251,7 @@ function startSwing() {
   P.anchor.set(a.x, a.y, a.z);
   const d = P.pos.distanceTo(P.anchor);
   const horiz = Math.hypot(P.anchor.x - P.pos.x, P.anchor.z - P.pos.z);
-  P.rope = clamp(Math.min(d * 0.98, horiz * 1.08 + 4), 12, 150);
+  P.rope = clamp(Math.min(d * 0.98, horiz * 1.08 + 4), 10, 80);
   P.swingLow = P.pos.y; P.swingMaxVy = -99;
   P.state = 'swing'; P.swingTime = 0;
   P.swingHand = a.side >= 0 ? -1 : 1;
@@ -1113,10 +1269,11 @@ function releaseSwing(boost) {
     const sp = P.vel.length();
     const up = P.vel.y > -3;
     const k = up ? 1.16 : 1.06;
-    P.vel.multiplyScalar(k);
-    P.vel.y += up ? 6.5 : 3.0;
+    P.vel.multiplyScalar(up ? 1.08 : 1.04);
+    // modest lift only; high above the rooftops the release lets you drop back into the canyons
+    P.vel.y += up ? (P.pos.y > 95 ? -1.0 : 2.4) : 0.6;
     headingVec(tmpV); P.vel.addScaledVector(tmpV, 3);
-    if (sp > 12) { P.flip = 1; P.flipAxis = 1; }
+    P.flip = 0;
     AudioFX.whoosh();
   }
 }
@@ -1151,7 +1308,7 @@ function doZip() {
   webMesh.visible = true; webGlow.visible = false;
   P.swingHand = -P.swingHand;
   AudioFX.zip();
-  zipBtn.classList.add('cool');
+  jumpBtn.classList.add('cool');
 }
 
 // steering input (-1..1 each)
@@ -1173,32 +1330,46 @@ const gh = { y: 0, ref: null };
 function updatePlayer(dt) {
   const prev = tmpV3.copy(P.pos);
   P.zipCd = Math.max(0, P.zipCd - dt);
-  if (P.zipCd === 0) zipBtn.classList.remove('cool');
+  if (P.zipCd === 0) jumpBtn.classList.remove('cool');
   if (P.zipT > 0) { P.zipT -= dt; if (P.zipT <= 0 && P.state !== 'swing') { webMesh.visible = false; } }
 
   // auto swing on hold
   if (!swingHeld) swingAutoReleased = false;
-  if (swingHeld && !swingAutoReleased && P.state !== 'swing') startSwing();
+  P.stun = Math.max(0, P.stun - dt);
+  P.crashCd = Math.max(0, P.crashCd - dt);
+  if (P.state === 'fall' && P.stun <= 0) P.state = 'air';
+  // after an automatic release at the top of an arc, re-attach once you start dropping so holding SWING keeps chaining swings
+  if (swingAutoReleased && P.state !== 'swing' && P.vel.y < -2) swingAutoReleased = false;
+  if (swingHeld && !swingAutoReleased && P.state !== 'swing' && P.stun <= 0) startSwing();
   if (!swingHeld && P.state === 'swing') releaseSwing(true);
 
   const hSpeed = Math.hypot(P.vel.x, P.vel.z);
 
   if (P.state === 'ground') {
-    // running
-    const targetSpeed = 13 + Math.max(0, input.y) * 7;
-    headingVec(tmpV);
-    const desiredX = tmpV.x * targetSpeed, desiredZ = tmpV.z * targetSpeed;
-    P.vel.x = lerp(P.vel.x, desiredX, damp(4, dt));
-    P.vel.z = lerp(P.vel.z, desiredZ, damp(4, dt));
+    // camera-relative walking / running with the D-pad
+    const mag = Math.min(1, Math.hypot(input.x, input.y));
+    if (mag > 0.12) {
+      const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
+      const rx = -Math.cos(camYaw), rz = Math.sin(camYaw);
+      let mx = fx * input.y + rx * input.x, mz = fz * input.y + rz * input.x;
+      const ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml;
+      const targetSpeed = 4 + 11 * mag;
+      P.vel.x = lerp(P.vel.x, mx * targetSpeed, damp(9, dt));
+      P.vel.z = lerp(P.vel.z, mz * targetSpeed, damp(9, dt));
+      const wantYaw = Math.atan2(mx, mz);
+      P.yaw += Math.atan2(Math.sin(wantYaw - P.yaw), Math.cos(wantYaw - P.yaw)) * damp(12, dt);
+      P.runPhase += dt * (6 + Math.hypot(P.vel.x, P.vel.z) * 0.55);
+    } else {
+      P.vel.x = lerp(P.vel.x, 0, damp(12, dt));
+      P.vel.z = lerp(P.vel.z, 0, damp(12, dt));
+    }
     P.vel.y = 0;
-    P.yaw += -input.x * 2.4 * dt;
     P.pos.addScaledVector(P.vel, dt);
-    P.runPhase += dt * (8 + hSpeed * 0.4);
     // ground check
     groundHeightAt(P.pos.x, P.pos.z, P.pos.y - FEET, gh);
     if (gh.y < P.groundY - 1.5) {
-      // ran off an edge -> leap
-      P.state = 'air'; P.vel.y = 3.5; P.groundRef = null;
+      // walked off an edge -> fall
+      P.state = 'air'; P.vel.y = Math.min(P.vel.y, 0) - 0.5; P.groundRef = null;
     } else {
       P.groundY = gh.y; P.groundRef = gh.ref;
       P.pos.y = gh.y + FEET;
@@ -1207,7 +1378,10 @@ function updatePlayer(dt) {
   } else {
     // airborne / swing / wall
     P.airTime += dt;
-    P.vel.y -= G * dt * (P.state === 'swing' ? 1.0 : 0.92);
+    P.vel.y -= (P.state === 'swing' ? G_SWING : G) * dt;
+    // above the rooftops, ease back down toward the canyons
+    if (P.state !== 'swing' && P.pos.y > 120) P.vel.y -= 7 * dt;
+    const boosting = boostHeld && P.stun <= 0;
 
     // steering: yaw follows stick, add lateral drift
     P.yaw += -input.x * (P.state === 'swing' ? 1.5 : 2.0) * dt;
@@ -1220,21 +1394,38 @@ function updatePlayer(dt) {
       const nx = P.vel.x * c + P.vel.z * s, nz = -P.vel.x * s + P.vel.z * c;
       P.vel.x = nx; P.vel.z = nz;
     }
-    // forward/back stick: dive or pull up
-    if (input.y < -0.1 && P.state !== 'swing') P.vel.y += input.y * 10 * dt;
+    // D-pad up/down in the air: pull up / dive
+    if (input.y < -0.1 && P.state !== 'swing') P.vel.y += input.y * 14 * dt;
+    if (input.y > 0.1 && P.state !== 'swing') P.vel.y += input.y * 8 * dt;
     if (input.y > 0.1) { headingVec(tmpV); P.vel.addScaledVector(tmpV, input.y * 6 * dt); }
+
+    // BOOST: thrusters accelerate along the flight direction with gentle lift
+    if (boosting) {
+      const sp0 = P.vel.length();
+      if (sp0 > 3) tmpV2.copy(P.vel).multiplyScalar(1 / sp0); else headingVec(tmpV2);
+      headingVec(tmpV);
+      tmpV2.lerp(tmpV, 0.25).normalize();
+      const maxBoost = 88;
+      if (sp0 < maxBoost) P.vel.addScaledVector(tmpV2, 46 * dt);
+      P.vel.y += (P.state === 'swing' ? 4 : 9) * dt;
+    }
+    P.boosting = boosting;
 
     if (P.state === 'swing') {
       P.swingTime += dt;
       // forward assist so you never stall
       headingVec(tmpV);
       const target = 38;
-      if (hSpeed < target) { const dir = hSpeed > 3 ? tmpV2.set(P.vel.x / hSpeed, 0, P.vel.z / hSpeed) : tmpV; P.vel.addScaledVector(dir, (target - hSpeed) * 2.2 * dt + 8 * dt); }
+      if (hSpeed < target) { const dir = hSpeed > 3 ? tmpV2.set(P.vel.x / hSpeed, 0, P.vel.z / hSpeed) : tmpV; P.vel.addScaledVector(dir, (target - hSpeed) * 1.4 * dt + 4 * dt); }
       // gentle pump
-      P.vel.x += tmpV.x * 4 * dt; P.vel.z += tmpV.z * 4 * dt;
+      P.vel.x += tmpV.x * 2 * dt; P.vel.z += tmpV.z * 2 * dt;
       // energy floor: keep the swing lively
       const s3 = P.vel.length();
-      if (s3 < 26) P.vel.multiplyScalar(1 + (26 - s3) * 0.04 * dt * 10);
+      if (s3 < 24) P.vel.multiplyScalar(1 + (24 - s3) * 0.03 * dt * 10);
+      // cap swing energy so the arc can't loop up over the anchor and launch above the rooftops
+      const e = 0.5 * P.vel.lengthSq() + G_SWING * P.pos.y;
+      const eMax = G_SWING * (P.anchor.y - 6);
+      if (e > eMax) { const k = Math.sqrt(Math.max(0.05, (eMax - G_SWING * P.pos.y) / Math.max(0.5 * P.vel.lengthSq(), 0.01))); if (k < 1) P.vel.multiplyScalar(Math.max(k, 0.9)); }
     } else {
       // air drag
       const drag = 0.08;
@@ -1245,7 +1436,7 @@ function updatePlayer(dt) {
 
     // speed clamp
     const sp = P.vel.length();
-    if (sp > 95) P.vel.multiplyScalar(95 / sp);
+    if (sp > 110) P.vel.multiplyScalar(110 / sp);
 
     P.pos.addScaledVector(P.vel, dt);
 
@@ -1265,16 +1456,9 @@ function updatePlayer(dt) {
       P.swingLow = Math.min(P.swingLow, P.pos.y);
       P.swingMaxVy = Math.max(P.swingMaxVy, P.vel.y);
       // auto-release at the top of the upswing keeps things flowing if the player holds forever
-      if (P.swingTime > 1.2 && P.swingMaxVy > 6 && P.vel.y < P.swingMaxVy * 0.25 && P.vel.y > -2) {
+      if ((P.swingTime > 1.0 && P.swingMaxVy > 6 && P.vel.y < P.swingMaxVy * 0.3 && P.vel.y > -2) || (P.swingTime > 0.6 && P.pos.y > P.anchor.y - 8 && P.vel.y < 4)) {
         releaseSwing(true); swingAutoReleased = true;
       }
-    }
-
-    if (P.state === 'wall') {
-      P.wallTime += dt;
-      P.vel.y = Math.max(P.vel.y, 6);
-      // drift along wall; leave after a bit
-      if (P.wallTime > 1.1) { P.state = 'air'; }
     }
 
     resolveWalls(dt, false);
@@ -1292,7 +1476,7 @@ function updatePlayer(dt) {
       } else {
         P.pos.y = gh.y + FEET;
         if (P.state === 'swing') releaseSwing(false);
-        P.state = 'ground'; P.groundY = gh.y; P.groundRef = gh.ref; P.vel.y = 0;
+        P.state = 'ground'; P.groundY = gh.y; P.groundRef = gh.ref; P.vel.y = 0; P.stun = 0;
         P.flip = 0;
         // keep heading from velocity
         if (hSpeed > 2) P.yaw = Math.atan2(P.vel.x, P.vel.z);
@@ -1314,7 +1498,7 @@ function updatePlayer(dt) {
   checkRings(prev);
 }
 
-// Push player out of building volumes; slide / wall-run instead of stopping.
+// Push player out of building volumes. Hitting a facade in the air = crash and fall.
 function resolveWalls(dt, onGround) {
   const R = 0.7;
   const feetY = P.pos.y - FEET, headY = P.pos.y + 0.9;
@@ -1324,7 +1508,6 @@ function resolveWalls(dt, onGround) {
     if (headY <= 0) continue;
     const ex0 = b.minX - R, ex1 = b.maxX + R, ez0 = b.minZ - R, ez1 = b.maxZ + R;
     if (P.pos.x <= ex0 || P.pos.x >= ex1 || P.pos.z <= ez0 || P.pos.z >= ez1) continue;
-    // penetration depths
     const px0 = P.pos.x - ex0, px1 = ex1 - P.pos.x, pz0 = P.pos.z - ez0, pz1 = ez1 - P.pos.z;
     const m = Math.min(px0, px1, pz0, pz1);
     let nx = 0, nz = 0;
@@ -1334,48 +1517,138 @@ function resolveWalls(dt, onGround) {
     else { P.pos.z = ez1; nz = 1; }
 
     const vn = P.vel.x * nx + P.vel.z * nz;
-    if (vn < 0) {
-      P.vel.x -= vn * nx; P.vel.z -= vn * nz;   // remove inward component -> slide along wall
-      if (!onGround) {
-        const impact = -vn;
-        if (P.state === 'swing' || impact > 6) {
-          // wall-run upward instead of stopping dead
-          P.vel.y = Math.max(P.vel.y, Math.min(10 + impact * 0.35, 24));
-          // keep tangential speed
-          const t = Math.hypot(P.vel.x, P.vel.z);
-          if (t < 14) {
-            let tx = -nz, tz = nx;
-            headingVec(tmpV);
-            if (tx * tmpV.x + tz * tmpV.z < 0) { tx = -tx; tz = -tz; }
-            if (t < 1) { P.vel.x = tx * 14; P.vel.z = tz * 14; } else { P.vel.x *= 14 / t; P.vel.z *= 14 / t; }
-          }
-          if (P.state !== 'swing') { P.state = 'wall'; P.wallTime = 0; P.wallNormal.set(nx, 0, nz); }
-        } else {
-          P.vel.x *= 0.98; P.vel.z *= 0.98;
-        }
-      } else {
-        // running into a wall on the ground: hop up onto it if low, else turn along it
-        if (b.top - (P.pos.y - FEET) < 3.0) { P.pos.y = b.top + FEET; P.groundY = b.top; }
-        else { P.yaw += (nx * Math.cos(P.yaw) - nz * Math.sin(P.yaw)) > 0 ? 0.0 : 0.0; P.vel.y = 9; P.state = 'air'; }
+    if (onGround) {
+      if (vn < 0) {
+        P.vel.x -= vn * nx; P.vel.z -= vn * nz;
+        // low obstacle: step up onto it, otherwise stop against the wall
+        if (b.top - (P.pos.y - FEET) < 1.2 && b.top - (P.pos.y - FEET) > 0) { P.pos.y = b.top + FEET; P.groundY = b.top; P.groundRef = b; }
+        else { P.vel.x *= 0.3; P.vel.z *= 0.3; }
       }
+      continue;
+    }
+    if (vn < -2.5 && P.crashCd <= 0) {
+      crashIntoBuilding(nx, nz, -vn);
+    } else if (vn < 0) {
+      // gentle contact: slide off without climbing
+      P.vel.x -= vn * nx; P.vel.z -= vn * nz;
     }
   }
 }
+
+function crashIntoBuilding(nx, nz, impact) {
+  if (P.state === 'swing') releaseSwing(false);
+  webMesh.visible = false; webGlow.visible = false;
+  // recoil off the facade
+  const rebound = Math.min(4 + impact * 0.25, 12);
+  const vn = P.vel.x * nx + P.vel.z * nz;
+  P.vel.x -= vn * nx; P.vel.z -= vn * nz;
+  P.vel.x *= 0.45; P.vel.z *= 0.45;
+  P.vel.x += nx * rebound; P.vel.z += nz * rebound;
+  // drop
+  P.vel.y = Math.min(P.vel.y, -4) - 6;
+  P.state = 'fall';
+  P.stun = 0.35;          // brief recovery before a web can catch you
+  P.crashCd = 0.5;
+  P.crashes++;
+  P.flip = 0;
+  shakeT = 0.38;
+  AudioFX.thud();
+}
+
+/* ------------------------------------------------------------------ */
+/* Thruster trail particles                                            */
+/* ------------------------------------------------------------------ */
+const TRAIL_N = 140;
+const trailPos = new Float32Array(TRAIL_N * 3);
+const trailLife = new Float32Array(TRAIL_N);
+const trailVel = new Float32Array(TRAIL_N * 3);
+let trailIdx = 0, trailEmitAcc = 0;
+const trailGeo = new THREE.BufferGeometry();
+trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+const trailMat = new THREE.PointsMaterial({ map: glowSpriteTexture(), color: 0x7df9ff, size: 2.2, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+const trailPoints = new THREE.Points(trailGeo, trailMat);
+trailPoints.frustumCulled = false;
+scene.add(trailPoints);
+const trailTmp = new THREE.Vector3();
+function emitTrail(src) {
+  src.getWorldPosition(trailTmp);
+  const i = trailIdx; trailIdx = (trailIdx + 1) % TRAIL_N;
+  trailPos[i * 3] = trailTmp.x; trailPos[i * 3 + 1] = trailTmp.y; trailPos[i * 3 + 2] = trailTmp.z;
+  trailVel[i * 3] = -P.vel.x * 0.15 + (Math.random() - 0.5) * 2;
+  trailVel[i * 3 + 1] = -P.vel.y * 0.15 + (Math.random() - 0.5) * 2;
+  trailVel[i * 3 + 2] = -P.vel.z * 0.15 + (Math.random() - 0.5) * 2;
+  trailLife[i] = 0.45;
+}
+function updateThrusterTrail(dt, emit) {
+  if (emit) {
+    const rate = perfLow ? 30 : 90;
+    trailEmitAcc += dt * rate;
+    hero.updateMatrixWorld();
+    while (trailEmitAcc >= 1) {
+      trailEmitAcc -= 1;
+      emitTrail(thrusterFlames[Math.floor(Math.random() * thrusterFlames.length)]);
+    }
+  }
+  let alive = false;
+  for (let i = 0; i < TRAIL_N; i++) {
+    if (trailLife[i] <= 0) { if (trailPos[i * 3 + 1] > -999) { trailPos[i * 3 + 1] = -1000; alive = true; } continue; }
+    alive = true;
+    trailLife[i] -= dt;
+    trailPos[i * 3] += trailVel[i * 3] * dt;
+    trailPos[i * 3 + 1] += trailVel[i * 3 + 1] * dt;
+    trailPos[i * 3 + 2] += trailVel[i * 3 + 2] * dt;
+  }
+  if (alive || emit) trailGeo.attributes.position.needsUpdate = true;
+}
+let perfLow = false;
 
 /* ------------------------------------------------------------------ */
 /* Hero animation                                                      */
 /* ------------------------------------------------------------------ */
 const handWorld = new THREE.Vector3();
 const poseTarget = { lean: 0 };
+// Flight orientation.
+// Model axes: local +Y = head, local +Z = chest/face (eyes sit at +Z), local -Z = back.
+// Head-first, belly-down: local +Y points along the velocity, local -Z (back) points up toward the sky.
+// NOTE: a NEGATIVE rotation.x would tip the head toward -Z (backwards) and turn the chest UP = "coffin" pose.
+const poseHead = new THREE.Vector3(), poseChest = new THREE.Vector3(), poseSide = new THREE.Vector3();
+const poseMat = new THREE.Matrix4(), poseQ = new THREE.Quaternion(), heroQ = new THREE.Quaternion();
+const UP = new THREE.Vector3(0, 1, 0);
+function flightQuaternion(out) {
+  const sp = P.vel.length();
+  if (sp < 2.5) {
+    // barely moving: lean forward slightly, still upright-ish
+    poseHead.set(Math.sin(hero.rotation.y) * 0.35, 1, Math.cos(hero.rotation.y) * 0.35).normalize();
+  } else {
+    poseHead.copy(P.vel).multiplyScalar(1 / sp);
+  }
+  // chest wants to face downward (back to the sky), projected perpendicular to the head axis
+  poseChest.copy(UP).multiplyScalar(-1);
+  poseChest.addScaledVector(poseHead, -poseChest.dot(poseHead));
+  if (poseChest.lengthSq() < 0.05) {
+    // vertical dive / climb: chest faces the horizontal heading
+    poseChest.set(Math.sin(hero.rotation.y), 0, Math.cos(hero.rotation.y));
+    poseChest.addScaledVector(poseHead, -poseChest.dot(poseHead));
+  }
+  poseChest.normalize();
+  poseSide.crossVectors(poseHead, poseChest).normalize();   // local X = Y x Z
+  poseChest.crossVectors(poseSide, poseHead).normalize();
+  poseMat.makeBasis(poseSide, poseHead, poseChest);
+  out.setFromRotationMatrix(poseMat);
+  // express relative to the hero group (which carries yaw)
+  hero.getWorldQuaternion(heroQ);
+  out.premultiply(heroQ.invert());
+  return out;
+}
+
 function updateHeroPose(dt) {
   hero.position.copy(P.pos);
-  // face heading; on ground face velocity
   let targetYaw = P.yaw;
-  hero.rotation.y += Math.atan2(Math.sin(targetYaw - hero.rotation.y), Math.cos(targetYaw - hero.rotation.y)) * damp(10, dt);
+  if (P.state !== 'ground' && Math.hypot(P.vel.x, P.vel.z) > 4) targetYaw = Math.atan2(P.vel.x, P.vel.z);
+  hero.rotation.y += Math.atan2(Math.sin(targetYaw - hero.rotation.y), Math.cos(targetYaw - hero.rotation.y)) * damp(8, dt);
+  hero.rotation.x = 0; hero.rotation.z = 0;
 
   const t = clock.elapsedTime;
-  const sp = P.vel.length();
-  let pitch = 0, roll = 0;
   const L = parts;
   const setLimbs = (aLx, aRx, fL, fR, tLx, tRx, sL, sR, aLz, aRz) => {
     L.armL.rotation.x = lerp(L.armL.rotation.x, aLx, damp(12, dt)); L.armR.rotation.x = lerp(L.armR.rotation.x, aRx, damp(12, dt));
@@ -1385,48 +1658,48 @@ function updateHeroPose(dt) {
     L.armL.rotation.z = lerp(L.armL.rotation.z, aLz, damp(12, dt)); L.armR.rotation.z = lerp(L.armR.rotation.z, aRz, damp(12, dt));
   };
 
-  if (P.state === 'swing') {
-    // body aligns with velocity, arm reaches to anchor
-    pitch = -Math.PI / 2 + 0.35 + clamp(P.vel.y / 40, -0.5, 0.5);
-    const toA = tmpV.copy(P.anchor).sub(P.pos);
-    roll = clamp((toA.x * Math.cos(hero.rotation.y) - toA.z * Math.sin(hero.rotation.y)) / 60, -0.5, 0.5);
-    const h = P.swingHand;
-    if (h > 0) setLimbs(-0.6, -2.9, -0.9, -0.1, 0.5, 0.2, 0.9, 0.5, 0.3, 0.15);
-    else setLimbs(-2.9, -0.6, -0.1, -0.9, 0.2, 0.5, 0.5, 0.9, -0.15, -0.3);
-    P.flip = 0;
+  let flying = false;
+  if (mode !== 'play') {
+    setLimbs(0.05, 0.05, -0.2, -0.2, 0, 0, 0, 0, 0.12, -0.12);
+    poseQ.identity();
   } else if (P.state === 'ground') {
-    pitch = -0.18;
-    roll = input.x * 0.15;
+    const moving = Math.hypot(P.vel.x, P.vel.z) > 0.6;
     const ph = P.runPhase;
-    const sw = Math.sin(ph), sw2 = Math.sin(ph + Math.PI);
-    setLimbs(sw * 0.9, sw2 * 0.9, -1.2, -1.2, sw2 * 0.9, sw * 0.9, Math.max(0, -sw2) * 1.2 + 0.2, Math.max(0, -sw) * 1.2 + 0.2, 0.15, -0.15);
-  } else if (P.state === 'wall') {
-    pitch = -0.1;
-    setLimbs(-2.6, -2.2, -0.3, -0.3, 0.8, -0.3, 0.6, 1.2, 0.2, -0.2);
+    const sw = moving ? Math.sin(ph) : 0, sw2 = moving ? Math.sin(ph + Math.PI) : 0;
+    const amp = moving ? 0.9 : 0.05;
+    setLimbs(sw * amp, sw2 * amp, -1.1, -1.1, sw2 * amp, sw * amp, Math.max(0, -sw2) * 1.1 + 0.1, Math.max(0, -sw) * 1.1 + 0.1, 0.12, -0.12);
+    // upright, slight forward lean (+rotation.x tips the head toward local +Z = forward)
+    poseQ.setFromEuler(new THREE.Euler(moving ? 0.14 : 0.02, 0, -input.x * 0.08));
   } else {
-    // air
-    if (P.flip > 0) {
-      P.flip -= dt * 1.8;
-      const prog = 1 - clamp(P.flip, 0, 1);
-      pitch = -prog * Math.PI * 2;
-      setLimbs(-0.8, -0.8, -1.8, -1.8, -1.4, -1.4, 1.8, 1.8, 0.4, -0.4);
-      if (P.flip <= 0) { P.flip = 0; pitch = 0; }
-    } else if (P.vel.y < -12) {
-      // dive
-      pitch = -Math.PI / 2 + 0.2 + clamp(-P.vel.y / 80, 0, 0.3) * -1;
-      setLimbs(-2.8, -2.8, -0.1, -0.1, 0.1, 0.1, 0.1, 0.1, 0.1, -0.1);
+    flying = true;
+    flightQuaternion(poseQ);
+    const sway = Math.sin(t * 4) * 0.06;
+    if (P.state === 'swing') {
+      // one arm reaches up toward the anchor (local -Z is "up"/back side when belly-down -> arms forward/up), other swept back
+      const h = P.swingHand;
+      if (h > 0) setLimbs(1.9 + sway, -2.6, 0.2, -0.2, 0.05, -0.05, 0.35, 0.45, -0.35, -0.2);
+      else setLimbs(-2.6, 1.9 + sway, -0.2, 0.2, -0.05, 0.05, 0.45, 0.35, 0.2, 0.35);
+    } else if (P.state === 'fall') {
+      // tumbling recovery: arms flail outward, still head-first along velocity
+      const fl = Math.sin(t * 14) * 0.35;
+      setLimbs(1.2 + fl, 1.2 - fl, -0.5, -0.5, 0.2, -0.1, 0.6, 0.5, -1.1, 1.1);
     } else {
-      // glide / fall spread
-      pitch = -0.9 + clamp(P.vel.y / 30, -0.4, 0.4);
-      const sway = Math.sin(t * 3) * 0.1;
-      setLimbs(-1.2 + sway, -1.2 - sway, -0.4, -0.4, 0.3, -0.2, 0.5, 0.3, 0.9, -0.9);
+      // skydiver / Iron Man flight: arms swept out and back, legs trailing with slight knee bend
+      const back = P.boosting ? 2.75 : 2.35;
+      setLimbs(back + sway, back - sway, 0.1, 0.1, 0.05, -0.05, 0.4, 0.4, -0.55, 0.55);
     }
-    roll = input.x * 0.35;
+    P.flip = 0;
   }
-  if (mode !== 'play') { pitch = 0; roll = 0; }
 
-  body.rotation.x = lerp(body.rotation.x, pitch, damp(10, dt));
-  body.rotation.z = lerp(body.rotation.z, roll, damp(8, dt));
+  body.quaternion.slerp(poseQ, damp(flying ? 7 : 10, dt));
+
+  // thruster flames + trail particles
+  const showFlames = mode === 'play' && !!P.boosting && P.state !== 'ground';
+  for (const f of thrusterFlames) {
+    f.visible = showFlames;
+    if (showFlames) { const k = 0.85 + Math.random() * 0.35; f.scale.set(k, 0.8 + Math.random() * 0.5, k); }
+  }
+  updateThrusterTrail(dt, showFlames);
 
   // web line
   if (webMesh.visible) {
@@ -1526,6 +1799,7 @@ function updateRingHint() {
 let camInit = false;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 let camYaw = 0, camRoll = 0, orbitT = 0;
+let shakeT = 0;
 function updateCamera(dt) {
   const w = window.innerWidth, h = window.innerHeight;
   if (mode !== 'play') {
@@ -1565,6 +1839,13 @@ function updateCamera(dt) {
   if (!camInit) { camPos.copy(desired); camInit = true; camYaw = desiredYaw; }
   camPos.lerp(desired, damp(6, dt));
   camera.position.copy(camPos);
+  if (shakeT > 0) {
+    shakeT = Math.max(0, shakeT - dt);
+    const m = shakeT * 2.2;
+    camera.position.x += (Math.random() - 0.5) * m;
+    camera.position.y += (Math.random() - 0.5) * m;
+    camera.position.z += (Math.random() - 0.5) * m;
+  }
   const look = tmpV2.set(P.pos.x + fx * (8 + sf * 8), P.pos.y + 1.2 + clamp(P.vel.y * 0.12, -4, 4), P.pos.z + fz * (8 + sf * 8));
   camLook.lerp(look, camLook.lengthSq() === 0 ? 1 : damp(8, dt));
   camera.up.set(0, 1, 0);
@@ -1574,7 +1855,7 @@ function updateCamera(dt) {
   camRoll = lerp(camRoll, targetRoll, damp(4, dt));
   camera.rotateZ(camRoll);
 
-  const fovT = 62 + sf * 16 + (P.zipT > 0 ? 4 : 0);
+  const fovT = 62 + sf * 16 + (P.zipT > 0 ? 4 : 0) + (P.boosting && mode === 'play' ? 7 : 0);
   camera.fov = lerp(camera.fov, fovT * (h > w ? 1.12 : 1), damp(3, dt));
   camera.updateProjectionMatrix();
   sky.position.copy(camera.position);
@@ -1613,72 +1894,133 @@ function drawSpeedLines(dt, sp) {
 /* ------------------------------------------------------------------ */
 /* Input                                                               */
 /* ------------------------------------------------------------------ */
-const stickEl = document.getElementById('stick');
-const knobEl = document.getElementById('knob');
+const dpadEl = document.getElementById('dpad');
 const swingBtn = document.getElementById('swingBtn');
-const zipBtn = document.getElementById('zipBtn');
-let stickId = null, stickOX = 0, stickOY = 0;
+const boostBtn = document.getElementById('boostBtn');
+const jumpBtn = document.getElementById('jumpBtn');
+let dpadId = null;
 const swingIds = new Set();
-const STICK_R = 60;
+const boostIds = new Set();
+let boostHeld = false;
+const dpadArms = {};
+dpadEl.querySelectorAll('.arm').forEach((el) => { dpadArms[el.dataset.d] = el; });
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-function onDown(e) {
+// D-pad: tap a direction or slide the thumb across the pad without lifting
+function dpadUpdate(x, y) {
+  const r = dpadEl.getBoundingClientRect();
+  const dx = (x - (r.left + r.width / 2)) / (r.width / 2);
+  const dy = (y - (r.top + r.height / 2)) / (r.height / 2);
+  const dead = 0.18;
+  let ix = Math.abs(dx) < dead ? 0 : clamp(dx, -1, 1);
+  let iy = Math.abs(dy) < dead ? 0 : clamp(-dy, -1, 1);
+  // when sliding, keep diagonals but snap near-axis touches to pure directions
+  if (Math.abs(ix) < 0.38 && iy !== 0) ix = 0;
+  if (Math.abs(iy) < 0.38 && ix !== 0) iy = 0;
+  input.x = ix; input.y = iy;
+  dpadArms.l.classList.toggle('on', ix < -0.1);
+  dpadArms.r.classList.toggle('on', ix > 0.1);
+  dpadArms.u.classList.toggle('on', iy > 0.1);
+  dpadArms.d.classList.toggle('on', iy < -0.1);
+}
+function dpadClear() {
+  dpadId = null;
+  if (!(keys.l || keys.r || keys.u || keys.d)) { input.x = 0; input.y = 0; }
+  for (const k in dpadArms) dpadArms[k].classList.remove('on');
+}
+dpadEl.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); e.stopPropagation();
   if (mode !== 'play') return;
   AudioFX.init();
-  const x = e.clientX, y = e.clientY;
-  if (x < window.innerWidth * 0.5) {
-    if (stickId === null) {
-      stickId = e.pointerId; stickOX = x; stickOY = y;
-      stickEl.style.left = x + 'px'; stickEl.style.top = y + 'px'; stickEl.classList.add('show');
-      knobEl.style.transform = 'translate(0px,0px)';
-    }
-  } else {
-    swingIds.add(e.pointerId); swingHeld = true; swingBtn.classList.add('active');
-  }
-  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  dpadId = e.pointerId;
+  try { dpadEl.setPointerCapture(e.pointerId); } catch (err) {}
+  dpadUpdate(e.clientX, e.clientY);
+});
+dpadEl.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== dpadId) return;
   e.preventDefault();
-}
-function onMove(e) {
-  if (e.pointerId === stickId) {
-    let dx = e.clientX - stickOX, dy = e.clientY - stickOY;
-    const d = Math.hypot(dx, dy);
-    if (d > STICK_R) { dx *= STICK_R / d; dy *= STICK_R / d; }
-    knobEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-    input.x = Math.abs(dx) < 6 ? 0 : dx / STICK_R;
-    input.y = Math.abs(dy) < 6 ? 0 : -dy / STICK_R;
-  } else if (e.pointerType === 'mouse' && mode === 'play' && swingIds.size === 0 && stickId === null) {
-    // desktop: mouse movement steers gently when no buttons held
-    input.x = clamp((e.clientX / window.innerWidth - 0.5) * 1.6, -1, 1);
-  }
-}
-function onUp(e) {
-  if (e.pointerId === stickId) {
-    stickId = null; stickEl.classList.remove('show'); input.x = 0; input.y = 0;
-    knobEl.style.transform = 'translate(0px,0px)';
-  }
-  if (swingIds.has(e.pointerId)) {
-    swingIds.delete(e.pointerId);
-    if (swingIds.size === 0 && !keys.swing) { swingHeld = false; swingBtn.classList.remove('active'); }
-  }
-}
-canvas.addEventListener('pointerdown', onDown);
-canvas.addEventListener('pointermove', onMove);
-canvas.addEventListener('pointerup', onUp);
-canvas.addEventListener('pointercancel', onUp);
+  dpadUpdate(e.clientX, e.clientY);
+});
+const dpadEnd = (e) => { if (e.pointerId === dpadId) dpadClear(); };
+dpadEl.addEventListener('pointerup', dpadEnd);
+dpadEl.addEventListener('pointercancel', dpadEnd);
+dpadEl.addEventListener('lostpointercapture', dpadEnd);
 
-zipBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); AudioFX.init(); zipBtn.classList.add('active'); doZip(); });
-zipBtn.addEventListener('pointerup', () => zipBtn.classList.remove('active'));
-zipBtn.addEventListener('pointercancel', () => zipBtn.classList.remove('active'));
-zipBtn.addEventListener('pointerleave', () => zipBtn.classList.remove('active'));
+// SWING (hold)
+function setSwingBtn(on) { swingHeld = on; swingBtn.classList.toggle('active', on); }
+swingBtn.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); e.stopPropagation();
+  if (mode !== 'play') return;
+  AudioFX.init();
+  swingIds.add(e.pointerId);
+  try { swingBtn.setPointerCapture(e.pointerId); } catch (err) {}
+  setSwingBtn(true);
+});
+const swingEnd = (e) => {
+  if (!swingIds.has(e.pointerId)) return;
+  swingIds.delete(e.pointerId);
+  if (swingIds.size === 0 && !keys.swing) setSwingBtn(false);
+};
+swingBtn.addEventListener('pointerup', swingEnd);
+swingBtn.addEventListener('pointercancel', swingEnd);
+swingBtn.addEventListener('lostpointercapture', swingEnd);
+
+// BOOST (hold)
+function setBoost(on) {
+  if (boostHeld === on) return;
+  boostHeld = on;
+  boostBtn.classList.toggle('active', on);
+  AudioFX.thrust(on && mode === 'play');
+}
+boostBtn.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); e.stopPropagation();
+  if (mode !== 'play') return;
+  AudioFX.init();
+  boostIds.add(e.pointerId);
+  try { boostBtn.setPointerCapture(e.pointerId); } catch (err) {}
+  setBoost(true);
+});
+const boostEnd = (e) => {
+  if (!boostIds.has(e.pointerId)) return;
+  boostIds.delete(e.pointerId);
+  if (boostIds.size === 0 && !keys.boost) setBoost(false);
+};
+boostBtn.addEventListener('pointerup', boostEnd);
+boostBtn.addEventListener('pointercancel', boostEnd);
+boostBtn.addEventListener('lostpointercapture', boostEnd);
+
+// JUMP: on ground/rooftop leap high; mid-air quick forward web-zip
+function doJump() {
+  if (mode !== 'play') return;
+  if (P.state === 'ground') {
+    P.state = 'air';
+    P.groundRef = null;
+    P.vel.y = 17;
+    const hs = Math.hypot(P.vel.x, P.vel.z);
+    if (hs < 8) { headingVec(tmpV); P.vel.x += tmpV.x * (8 - hs); P.vel.z += tmpV.z * (8 - hs); }
+    P.airTime = 0;
+    AudioFX.whoosh();
+  } else {
+    if (P.stun > 0) return;
+    doZip();
+  }
+}
+jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); AudioFX.init(); jumpBtn.classList.add('active'); doJump(); });
+const jumpUp = () => jumpBtn.classList.remove('active');
+jumpBtn.addEventListener('pointerup', jumpUp);
+jumpBtn.addEventListener('pointercancel', jumpUp);
+jumpBtn.addEventListener('pointerleave', jumpUp);
 
 // desktop fallback
-const keys = { swing: false, l: false, r: false, u: false, d: false };
+const keys = { swing: false, boost: false, l: false, r: false, u: false, d: false };
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   const k = e.code;
-  if (k === 'Space') { e.preventDefault(); if (mode === 'play') { AudioFX.init(); keys.swing = true; swingHeld = true; swingBtn.classList.add('active'); } else if (mode === 'menu') startGame(); }
-  if (k === 'ShiftLeft' || k === 'ShiftRight' || k === 'KeyE') { AudioFX.init(); doZip(); }
+  if (k === 'Space') { e.preventDefault(); if (mode === 'play') { AudioFX.init(); keys.swing = true; setSwingBtn(true); } else if (mode === 'menu') startGame(); }
+  if (k === 'ShiftLeft' || k === 'ShiftRight' || k === 'KeyE') { if (mode === 'play') { AudioFX.init(); keys.boost = true; setBoost(true); } }
+  if (k === 'KeyJ' || k === 'KeyQ') { AudioFX.init(); doJump(); }
+  if (k === 'KeyR') { if (mode === 'play') rooftopReset(); }
   if (k === 'KeyA' || k === 'ArrowLeft') keys.l = true;
   if (k === 'KeyD' || k === 'ArrowRight') keys.r = true;
   if (k === 'KeyW' || k === 'ArrowUp') keys.u = true;
@@ -1689,7 +2031,8 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => {
   const k = e.code;
-  if (k === 'Space') { keys.swing = false; if (swingIds.size === 0) { swingHeld = false; swingBtn.classList.remove('active'); } }
+  if (k === 'Space') { keys.swing = false; if (swingIds.size === 0) setSwingBtn(false); }
+  if (k === 'ShiftLeft' || k === 'ShiftRight' || k === 'KeyE') { keys.boost = false; if (boostIds.size === 0) setBoost(false); }
   if (k === 'KeyA' || k === 'ArrowLeft') keys.l = false;
   if (k === 'KeyD' || k === 'ArrowRight') keys.r = false;
   if (k === 'KeyW' || k === 'ArrowUp') keys.u = false;
@@ -1698,16 +2041,17 @@ window.addEventListener('keyup', (e) => {
 });
 function updateKeyStick() {
   if (keys.l || keys.r || keys.u || keys.d) { input.x = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); input.y = (keys.u ? 1 : 0) - (keys.d ? 1 : 0); }
-  else if (stickId === null) { input.x = 0; input.y = 0; }
+  else if (dpadId === null) { input.x = 0; input.y = 0; }
 }
+// mouse on the canvas: left hold = swing, right click = jump/zip
 canvas.addEventListener('mousedown', (e) => {
   if (mode !== 'play') return;
   AudioFX.init();
-  if (e.button === 0) { swingIds.add('mouse'); swingHeld = true; swingBtn.classList.add('active'); }
-  if (e.button === 2) doZip();
+  if (e.button === 0) { swingIds.add('mouse'); setSwingBtn(true); }
+  if (e.button === 2) doJump();
 });
 window.addEventListener('mouseup', (e) => {
-  if (e.button === 0 && swingIds.has('mouse')) { swingIds.delete('mouse'); if (swingIds.size === 0 && !keys.swing) { swingHeld = false; swingBtn.classList.remove('active'); } }
+  if (e.button === 0 && swingIds.has('mouse')) { swingIds.delete('mouse'); if (swingIds.size === 0 && !keys.swing) setSwingBtn(false); }
 });
 
 /* ------------------------------------------------------------------ */
@@ -1740,10 +2084,21 @@ function buildChoices() {
       el.appendChild(b);
     }
   }
+  const gfxNames = { auto: 'Auto', smooth: 'Smooth', high: 'High' };
+  for (const id of ['gfxChoices', 'gfxChoices2']) {
+    const el = document.getElementById(id); el.innerHTML = '';
+    for (const k in gfxNames) {
+      const b = document.createElement('button'); b.className = 'choice'; b.dataset.gfx = k;
+      b.innerHTML = '<span>' + gfxNames[k] + '</span>';
+      b.addEventListener('click', () => setGfx(k));
+      el.appendChild(b);
+    }
+  }
 }
 function refreshChoices() {
   document.querySelectorAll('.choice[data-suit]').forEach((b) => b.classList.toggle('sel', b.dataset.suit === suitKey));
   document.querySelectorAll('.choice[data-tod]').forEach((b) => b.classList.toggle('sel', b.dataset.tod === timeOfDay));
+  document.querySelectorAll('.choice[data-gfx]').forEach((b) => b.classList.toggle('sel', b.dataset.gfx === gfxMode));
 }
 buildChoices();
 applySuit(suitKey);
@@ -1770,8 +2125,20 @@ function startGame() {
   // launch into the air with a hop so the first swing feels great
   P.state = 'air'; P.vel.set(0, 12, 16);
 }
+function releaseAllControls() {
+  swingHeld = false; swingIds.clear(); swingBtn.classList.remove('active');
+  boostIds.clear(); keys.boost = false; setBoost(false);
+  dpadClear();
+}
+function rooftopReset() {
+  respawn();
+  releaseAllControls();
+  showToast('ROOFTOP RESET');
+}
+document.getElementById('resetBtn').addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+document.getElementById('resetBtn').addEventListener('click', (e) => { e.stopPropagation(); if (mode === 'play') rooftopReset(); });
 function togglePause() {
-  if (mode === 'play') { mode = 'pause'; pauseOverlay.classList.remove('hidden'); swingHeld = false; swingIds.clear(); swingBtn.classList.remove('active'); if (P.state === 'swing') releaseSwing(false); }
+  if (mode === 'play') { mode = 'pause'; pauseOverlay.classList.remove('hidden'); releaseAllControls(); if (P.state === 'swing') releaseSwing(false); }
   else if (mode === 'pause') { mode = 'play'; pauseOverlay.classList.add('hidden'); }
 }
 document.getElementById('startBtn').addEventListener('click', startGame);
@@ -1783,9 +2150,46 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && mod
 /* ------------------------------------------------------------------ */
 /* Resize                                                              */
 /* ------------------------------------------------------------------ */
+const basePR = Math.min(window.devicePixelRatio || 1, 2);
+let autoPR = basePR;
+function targetPixelRatio() {
+  if (gfxMode === 'smooth') return Math.min(basePR, 1.0);
+  if (gfxMode === 'high') return basePR;
+  return autoPR;
+}
+function applyPixelRatio() {
+  const pr = targetPixelRatio();
+  if (Math.abs(renderer.getPixelRatio() - pr) > 0.01) {
+    renderer.setPixelRatio(pr);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+  }
+  perfLow = pr <= 1.05 && gfxMode !== 'high';
+}
+function setGfx(k) { gfxMode = k; if (k === 'auto') autoPR = basePR; applyPixelRatio(); savePrefs(); refreshChoices(); }
+let fpsFrames = 0, fpsTime = 0, fpsShown = 60, lowFpsWindows = 0, highFpsWindows = 0;
+const fpsTag = document.getElementById('fpsTag');
+function trackPerf(dt) {
+  fpsFrames++; fpsTime += dt;
+  if (fpsTime < 1.0) return;
+  const fps = fpsFrames / fpsTime;
+  fpsFrames = 0; fpsTime = 0;
+  fpsShown = fps;
+  fpsTag.textContent = Math.round(fps) + ' fps';
+  if (gfxMode !== 'auto') return;
+  if (fps < 48) { lowFpsWindows++; highFpsWindows = 0; } else if (fps > 57) { highFpsWindows++; lowFpsWindows = 0; } else { lowFpsWindows = 0; highFpsWindows = 0; }
+  if (lowFpsWindows >= 2 && autoPR > 1.0) {
+    autoPR = Math.max(1.0, autoPR - 0.25);
+    lowFpsWindows = 0;
+    applyPixelRatio();
+  } else if (highFpsWindows >= 8 && autoPR < basePR) {
+    autoPR = Math.min(basePR, autoPR + 0.25);
+    highFpsWindows = 0;
+    applyPixelRatio();
+  }
+}
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(targetPixelRatio());
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   const pr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -1814,9 +2218,11 @@ function updateHUD(dt) {
 respawn();
 P.state = 'ground';
 let elapsed = 0;
+let trafficTick = 0;
 function animate() {
   requestAnimationFrame(animate);
   let dt = clock.getDelta();
+  if (mode === 'play') trackPerf(dt);
   dt = Math.min(dt, 1 / 20);
   elapsed += dt;
 
@@ -1832,7 +2238,8 @@ function animate() {
   }
   updateCamera(dt);
 
-  // traffic
+  // traffic (half rate of updates when performance is low)
+  if (!perfLow || (trafficTick++ & 1) === 0) {
   for (let i = 0; i < TRAFFIC; i++) {
     const t = trafficData[i];
     t.s += t.dir * t.v * dt;
@@ -1844,6 +2251,7 @@ function animate() {
     traffic.setMatrixAt(i, dummy.matrix);
   }
   traffic.instanceMatrix.needsUpdate = true;
+  }
 
   // animated water + beacons
   wt.normal.offset.x += dt * 0.01; wt.normal.offset.y += dt * 0.006;
@@ -1863,7 +2271,19 @@ function animate() {
 animate();
 
 // debug/testing handle
-window.__skyline = { P, rings, startGame, buildings, get mode() { return mode; }, doZip, setSwing: (v) => { swingHeld = v; }, renderer, scene };
+window.__skyline = {
+  P, rings, startGame, buildings, get mode() { return mode; }, doZip, doJump, crashIntoBuilding, rooftopReset,
+  setSwing: (v) => { swingHeld = v; }, setBoost: (v) => setBoost(v), setInput: (x, y) => { input.x = x; input.y = y; },
+  renderer, scene, camera, body, hero,
+  poseInfo() {
+    body.updateMatrixWorld(true);
+    const head = new THREE.Vector3(0, 1, 0).transformDirection(body.matrixWorld);
+    const chest = new THREE.Vector3(0, 0, 1).transformDirection(body.matrixWorld);
+    const v = P.vel.clone().normalize();
+    return { state: P.state, head: head.toArray(), chest: chest.toArray(), backY: -chest.y, headDotVel: head.dot(v), vel: P.vel.toArray(), y: P.pos.y, speed: P.vel.length() };
+  },
+  debugSwing() { return [swingHeld, swingAutoReleased, P.stun.toFixed(2)].join('/'); }, perf() { return { gfxMode, pr: renderer.getPixelRatio(), fps: fpsShown }; }
+};
 
 /* ------------------------------------------------------------------ */
 /* Service worker                                                      */

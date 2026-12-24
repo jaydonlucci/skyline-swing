@@ -1,5 +1,5 @@
 /* Skyline Swing service worker: cache-first offline play */
-const CACHE = 'skyline-swing-v1';
+const CACHE = 'skyline-swing-v2';
 const ASSETS = [
   './',
   './index.html',
