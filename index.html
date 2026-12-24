@@ -1150,7 +1150,8 @@ const P = {
   flip: 0, flipAxis: 1, spin: 0,
   zipCd: 0, zipT: 0,
   runPhase: 0, airTime: 0,
-  stun: 0, crashCd: 0, crashes: 0
+  stun: 0, crashCd: 0, crashes: 0,
+  swingPeak: 0, releaseFlip: 0, releaseFlipDur: 0.7
 };
 const G = 19;            // slightly lighter gravity for long canyon swoops
 const G_SWING = 21;
@@ -1272,14 +1273,25 @@ function startSwing() {
   const dl = tmpV2.length() || 1;
   tmpV2.multiplyScalar(1 / dl);
   const radial = P.vel.dot(tmpV2);
-  if (radial > 0) P.vel.addScaledVector(tmpV2, -radial * 0.25);
+  if (radial > 0) {
+    // v4: a head-first dive carries speed straight down the web line; instead of losing it when the rope goes taut,
+    // redirect it into the swing tangent (forward) so the dive feeds the arc with almost no energy loss.
+    P.vel.addScaledVector(tmpV2, -radial);
+    tmpV3.copy(P.vel);
+    tmpV3.addScaledVector(tmpV2, -tmpV3.dot(tmpV2));
+    if (tmpV3.lengthSq() < 1.0) {
+      swingDir(tmpV3);
+      tmpV3.addScaledVector(tmpV2, -tmpV3.dot(tmpV2));
+    }
+    if (tmpV3.lengthSq() > 1e-4) { tmpV3.normalize(); P.vel.addScaledVector(tmpV3, radial * 0.95); }
+  }
   const sp = P.vel.length();
   if (sp < 16) {
     swingDir(tmpV);
     P.vel.addScaledVector(tmpV, 16 - sp);
     if (!fromGround) P.vel.y += 3;
   }
-  P.swingLow = P.pos.y; P.swingMaxVy = -99;
+  P.swingLow = P.pos.y; P.swingMaxVy = -99; P.swingPeak = P.vel.length();
   P.state = 'swing'; P.swingTime = 0;
   P.swingHand = a.side >= 0 ? -1 : 1;
   webMesh.visible = true; webGlow.visible = !a.sky;
@@ -1291,14 +1303,34 @@ function releaseSwing(boost) {
   P.state = 'air';
   if (boost) {
     const sp = P.vel.length();
-    const up = P.vel.y > -3;
-    const k = up ? 1.16 : 1.06;
-    P.vel.multiplyScalar(up ? 1.08 : 1.04);
-    // modest lift only; high above the rooftops the release lets you drop back into the canyons
-    P.vel.y += up ? (P.pos.y > 95 ? -1.0 : 2.4) : 0.6;
-    headingVec(tmpV); P.vel.addScaledVector(tmpV, 3);
+    const peak = Math.max(sp, P.swingPeak || 0);
+    const hs = Math.hypot(P.vel.x, P.vel.z);
+    // sweet spot: bottom of the arc into the early upswing, moving forward with real momentum, not yet near the top
+    const belowAnchor = P.anchor.y - P.pos.y;
+    const nearTop = belowAnchor < P.rope * 0.3;
+    const sweet = !nearTop && P.swingTime > 0.2 && hs > 14 && peak > 30 && P.vel.y >= -6;
+    if (sweet) {
+      // Spider-Man slingshot: the built-up swing momentum converts into a forward + upward launch
+      let dx, dz;
+      if (hs > 3) { dx = P.vel.x / hs; dz = P.vel.z / hs; } else { headingVec(tmpV); dx = tmpV.x; dz = tmpV.z; }
+      const fwdBoost = clamp(peak * 0.2, 6, 17);
+      P.vel.x += dx * fwdBoost; P.vel.z += dz * fwdBoost;
+      const upImpulse = clamp(9 + peak * 0.36, 16, 36);
+      P.vel.y = Math.max(P.vel.y, 0) * 0.5 + upImpulse;
+      if (P.vel.y > 40) P.vel.y = 40;
+      const sp2 = P.vel.length();
+      if (sp2 > 105) P.vel.multiplyScalar(105 / sp2);
+      P.releaseFlip = P.releaseFlipDur;   // acrobatic release flip
+      AudioFX.whoosh();
+    } else {
+      const up = P.vel.y > -3;
+      P.vel.multiplyScalar(up ? 1.08 : 1.04);
+      // modest lift only; high above the rooftops the release lets you drop back into the canyons
+      P.vel.y += up ? (P.pos.y > 95 ? -1.0 : 2.4) : 0.6;
+      headingVec(tmpV); P.vel.addScaledVector(tmpV, 3);
+      AudioFX.whoosh();
+    }
     P.flip = 0;
-    AudioFX.whoosh();
   }
 }
 
@@ -1455,10 +1487,24 @@ function updatePlayer(dt) {
       // energy floor: keep the swing lively
       const s3 = P.vel.length();
       if (s3 < 24) P.vel.multiplyScalar(1 + (24 - s3) * 0.03 * dt * 10);
-      // cap swing energy so the arc can't loop up over the anchor and launch above the rooftops
+      // v4 downswing surge: diving into the arc and dropping toward the bottom builds thrilling speed
+      tmpV2.copy(P.pos).sub(P.anchor);
+      const rl = tmpV2.length() || 1;
+      const bottomness = clamp(-tmpV2.y / rl, 0, 1);          // ~1 when hanging straight below the anchor
+      if (P.vel.y < 1.5 && s3 < 90) {
+        const descend = clamp((1.5 - P.vel.y) / 18, 0.2, 1);  // stronger while actually falling
+        P.vel.y -= (9 + 13 * bottomness) * descend * dt;       // extra downward pull on the way down
+        const accel = (20 + 32 * bottomness) * (0.5 + 0.5 * descend);
+        const spNow = P.vel.length();
+        if (spNow > 2) P.vel.multiplyScalar(1 + (accel * dt) / spNow);   // push along the tangent of travel
+      }
+      P.swingPeak = Math.max(P.swingPeak || 0, P.vel.length());
+      // cap swing energy generously (fast, exhilarating arcs) while still preventing loops over the anchor
       const e = 0.5 * P.vel.lengthSq() + G_SWING * P.pos.y;
-      const eMax = G_SWING * (P.anchor.y - 6);
+      const eMax = G_SWING * (P.anchor.y - 6) + 0.5 * 62 * 62;
       if (e > eMax) { const k = Math.sqrt(Math.max(0.05, (eMax - G_SWING * P.pos.y) / Math.max(0.5 * P.vel.lengthSq(), 0.01))); if (k < 1) P.vel.multiplyScalar(Math.max(k, 0.9)); }
+      const spSwing = P.vel.length();
+      if (spSwing > 95) P.vel.multiplyScalar(95 / spSwing);
     } else {
       // air drag
       const drag = 0.08;
@@ -1645,7 +1691,7 @@ const poseTarget = { lean: 0 };
 // Head-first, belly-down: local +Y points along the velocity, local -Z (back) points up toward the sky.
 // NOTE: a NEGATIVE rotation.x would tip the head toward -Z (backwards) and turn the chest UP = "coffin" pose.
 const poseHead = new THREE.Vector3(), poseChest = new THREE.Vector3(), poseSide = new THREE.Vector3();
-const poseMat = new THREE.Matrix4(), poseQ = new THREE.Quaternion(), heroQ = new THREE.Quaternion();
+const poseMat = new THREE.Matrix4(), poseQ = new THREE.Quaternion(), heroQ = new THREE.Quaternion(), flipQ = new THREE.Quaternion();
 const UP = new THREE.Vector3(0, 1, 0);
 function flightQuaternion(out) {
   const sp = P.vel.length();
@@ -1722,6 +1768,15 @@ function updateHeroPose(dt) {
       setLimbs(back + sway, back - sway, 0.1, 0.1, 0.05, -0.05, 0.4, 0.4, -0.55, 0.55);
     }
     P.flip = 0;
+  }
+  if (P.releaseFlip > 0 && mode === 'play') {
+    if (P.state === 'air') {
+      P.releaseFlip = Math.max(0, P.releaseFlip - dt);
+      const prog = 1 - P.releaseFlip / P.releaseFlipDur;
+      const side = tmpV3.set(1, 0, 0).applyQuaternion(poseQ);
+      flipQ.setFromAxisAngle(side, prog * Math.PI * 2);
+      poseQ.premultiply(flipQ);
+    } else P.releaseFlip = 0;
   }
 
   body.quaternion.slerp(poseQ, damp(flying ? 7 : 10, dt));
@@ -1864,7 +1919,7 @@ function updateCamera(dt) {
     camPitch += (wantPitch - camPitch) * damp(1.2, dt);
   }
 
-  const sf = clamp(sp / 70, 0, 1);
+  const sf = clamp(sp / 90, 0, 1);
   const dist = 8.0 + sf * 4.5 + (P.state === 'ground' ? -0.5 : 0);
   const height = 3.2 + sf * 1.0;
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
@@ -1899,7 +1954,7 @@ function updateCamera(dt) {
   camRoll = lerp(camRoll, targetRoll, damp(4, dt));
   camera.rotateZ(camRoll);
 
-  const fovT = 62 + sf * 16 + (P.zipT > 0 ? 4 : 0) + (P.boosting && mode === 'play' ? 7 : 0);
+  const fovT = 62 + sf * 26 + (P.zipT > 0 ? 4 : 0) + (P.boosting && mode === 'play' ? 7 : 0);
   camera.fov = lerp(camera.fov, fovT * (h > w ? 1.12 : 1), damp(3, dt));
   camera.updateProjectionMatrix();
   sky.position.copy(camera.position);
@@ -1914,7 +1969,7 @@ const streaks = [];
 for (let i = 0; i < 46; i++) streaks.push({ a: Math.random() * Math.PI * 2, r: Math.random(), len: 0.08 + Math.random() * 0.15, v: 0.6 + Math.random() * 0.8 });
 let slOpacity = 0;
 function drawSpeedLines(dt, sp) {
-  const target = mode === 'play' ? clamp((sp - 38) / 40, 0, 1) * 0.85 : 0;
+  const target = mode === 'play' ? clamp((sp - 36) / 48, 0, 1) * 0.9 : 0;
   slOpacity = lerp(slOpacity, target, damp(4, dt));
   slCanvas.style.opacity = slOpacity.toFixed(3);
   if (slOpacity < 0.01) return;
