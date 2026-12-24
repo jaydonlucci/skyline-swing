@@ -48,7 +48,8 @@
   #toast.show { opacity: 1; transform: translate(-50%, -12px); }
 
   /* Touch controls */
-  #controls { position: absolute; inset: 0; touch-action: none; }
+  #controls { position: absolute; inset: 0; touch-action: none; pointer-events: none; }
+  .actbtn > span { pointer-events: none; }
   .actbtn { position: absolute; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
     color: #fff; text-align: center; pointer-events: auto; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none;
     border: 2px solid rgba(255,255,255,.45); transition: transform .08s, background .1s, opacity .15s; }
@@ -75,24 +76,19 @@
   #jumpBtn.cool { opacity: .5; }
 
   /* Gameboy-style D-pad */
-  #dpad { position: absolute; left: calc(env(safe-area-inset-left, 0px) + 24px); bottom: calc(env(safe-area-inset-bottom, 0px) + 30px);
-    width: 176px; height: 176px; pointer-events: auto; touch-action: none; cursor: pointer; opacity: .82; }
-  #dpad .arm { position: absolute; background: rgba(22, 28, 46, .62); border: 2px solid rgba(255,255,255,.38);
-    box-shadow: inset 0 0 14px rgba(255,255,255,.06), 0 4px 16px rgba(0,0,0,.3); transition: background .06s; }
-  #dpad .up, #dpad .down { left: 33.33%; width: 33.33%; height: 36%; }
-  #dpad .up { top: 0; border-radius: 14px 14px 4px 4px; border-bottom: none; }
-  #dpad .down { bottom: 0; border-radius: 4px 4px 14px 14px; border-top: none; }
-  #dpad .left, #dpad .right { top: 33.33%; height: 33.33%; width: 36%; }
-  #dpad .left { left: 0; border-radius: 14px 4px 4px 14px; border-right: none; }
-  #dpad .right { right: 0; border-radius: 4px 14px 14px 4px; border-left: none; }
-  #dpad .mid { position: absolute; left: 33.33%; top: 33.33%; width: 33.34%; height: 33.34%; background: rgba(22, 28, 46, .62);
-    border-left: 2px solid rgba(255,255,255,.38); border-right: 2px solid rgba(255,255,255,.38); }
-  #dpad .mid::after { content: ""; position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; margin: -17% 0 0 -17%; border-radius: 50%;
-    background: rgba(0,0,0,.28); box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
-  #dpad .arrow { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; color: rgba(255,255,255,.85); pointer-events: none; }
-  #dpad .up .arrow { padding-bottom: 18%; } #dpad .down .arrow { padding-top: 18%; }
-  #dpad .left .arrow { padding-right: 18%; } #dpad .right .arrow { padding-left: 18%; }
-  #dpad .arm.on { background: rgba(94, 231, 255, .55); }
+  /* Analog joystick: steers the CHARACTER (camera look is a separate drag on the open screen) */
+  #joystick { position: absolute; left: calc(env(safe-area-inset-left, 0px) + 24px); bottom: calc(env(safe-area-inset-bottom, 0px) + 30px);
+    width: 176px; height: 176px; border-radius: 50%; pointer-events: auto; touch-action: none; cursor: pointer;
+    background: radial-gradient(circle at 50% 50%, rgba(22,28,46,.30), rgba(22,28,46,.55));
+    border: 2px solid rgba(255,255,255,.38); box-shadow: inset 0 0 26px rgba(255,255,255,.06), 0 4px 18px rgba(0,0,0,.3); }
+  #joystick::before { content: ""; position: absolute; left: 50%; top: 50%; width: 62%; height: 62%; margin: -31% 0 0 -31%; border-radius: 50%;
+    border: 1.5px dashed rgba(255,255,255,.22); pointer-events: none; }
+  #joyKnob { position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; margin: -22% 0 0 -22%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), rgba(94,231,255,.55) 70%);
+    border: 2px solid rgba(255,255,255,.6); box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .12s ease-out; will-change: transform; }
+  #joystick.active #joyKnob { transition: none; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.75), rgba(94,231,255,.85) 70%); }
+  #joystick.active { border-color: rgba(94,231,255,.8); }
+  .actbtn, #joystick { -webkit-tap-highlight-color: transparent; }
   #fpsTag { position: absolute; right: calc(env(safe-area-inset-right, 0px) + 16px); bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
     font-size: 10px; opacity: .45; font-variant-numeric: tabular-nums; }
 
@@ -136,13 +132,13 @@
     #swingBtn { width: 112px; height: 112px; right: calc(env(safe-area-inset-right, 0px) + 16px); bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); }
     #boostBtn { width: 72px; height: 72px; right: calc(env(safe-area-inset-right, 0px) + 36px); bottom: calc(env(safe-area-inset-bottom, 0px) + 146px); font-size: 13px; }
     #jumpBtn { width: 66px; height: 66px; right: calc(env(safe-area-inset-right, 0px) + 138px); bottom: calc(env(safe-area-inset-bottom, 0px) + 44px); font-size: 13px; }
-    #dpad { width: 146px; height: 146px; left: calc(env(safe-area-inset-left, 0px) + 14px); bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
+    #joystick { width: 146px; height: 146px; left: calc(env(safe-area-inset-left, 0px) + 14px); bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
     .stat { min-width: 62px; padding: 6px 9px; } .stat .val { font-size: 17px; }
     .iconbtn { width: 42px; height: 42px; font-size: 19px; }
     #topbtns { gap: 7px; }
     #hint { font-size: 11px; }
   }
-  /* Very narrow portrait phones: tuck JUMP above the D-pad side so nothing overlaps */
+  /* Very narrow portrait phones: tuck JUMP above the joystick side so nothing overlaps */
   @media (max-width: 380px) {
     #jumpBtn { right: auto; left: calc(env(safe-area-inset-left, 0px) + 52px); bottom: calc(env(safe-area-inset-bottom, 0px) + 184px); }
   }
@@ -151,7 +147,7 @@
     #swingBtn { width: 104px; height: 104px; }
     #boostBtn { width: 68px; height: 68px; bottom: calc(env(safe-area-inset-bottom, 0px) + 140px); right: calc(env(safe-area-inset-right, 0px) + 40px); }
     #jumpBtn { width: 64px; height: 64px; right: calc(env(safe-area-inset-right, 0px) + 136px); bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); }
-    #dpad { width: 140px; height: 140px; }
+    #joystick { width: 140px; height: 140px; }
   }
 </style>
 </head>
@@ -174,19 +170,13 @@
   <div id="ringhint"><div class="arrow"></div><div class="dist"></div></div>
   <div id="toast">RING!</div>
   <div id="controls">
-    <div id="dpad" aria-label="D-pad">
-      <div class="arm up" data-d="u"><span class="arrow">▲</span></div>
-      <div class="arm down" data-d="d"><span class="arrow">▼</span></div>
-      <div class="arm left" data-d="l"><span class="arrow">◀</span></div>
-      <div class="arm right" data-d="r"><span class="arrow">▶</span></div>
-      <div class="mid"></div>
-    </div>
+    <div id="joystick" aria-label="Move joystick"><div id="joyKnob"></div></div>
     <div class="actbtn" id="swingBtn"><span class="big">SWING</span><span class="small">HOLD</span></div>
     <div class="actbtn" id="boostBtn"><span>BOOST</span><span class="sub">HOLD</span></div>
     <div class="actbtn" id="jumpBtn"><span>JUMP</span><span class="sub">ZIP IN AIR</span></div>
   </div>
   <div id="fpsTag"></div>
-  <div id="hint" class="glass">D-pad to move • Hold SWING • Hold BOOST to speed up • JUMP</div>
+  <div id="hint" class="glass">Joystick to move • Drag screen to look • Hold SWING • BOOST • JUMP</div>
 </div>
 
 <div class="overlay" id="startOverlay">
@@ -196,7 +186,7 @@
     <div class="section"><div class="title">Suit</div><div class="choices" id="suitChoices"></div></div>
     <div class="section"><div class="title">Sky</div><div class="choices three" id="todChoices"></div></div>
     <div class="section"><div class="title">Graphics</div><div class="choices three" id="gfxChoices"></div></div>
-    <div class="controls-hint"><b>D-pad</b> to walk, run &amp; steer • <b>Hold SWING</b>, release to launch<br><b>Hold BOOST</b> for thruster speed • <b>JUMP</b> to leap (mid-air: web-zip)<br>Hit a building and you fall — fire a web to save yourself!</div>
+    <div class="controls-hint"><b>Joystick</b> to walk, run &amp; steer your hero • <b>Drag</b> the screen to look around • <b>Hold SWING</b>, release to launch<br><b>Hold BOOST</b> for thruster speed • <b>JUMP</b> to leap (mid-air: web-zip)<br>Hit a building and you fall — fire a web to save yourself!</div>
     <button class="bigbtn" id="startBtn">Start Swinging</button>
     <div class="best" id="bestLine"></div>
   </div>
@@ -1189,56 +1179,67 @@ function respawn() {
   camInit = false;
 }
 
-// anchor search: best building point ahead & above
+// anchor search: ALWAYS returns an anchor ahead & ABOVE the hero (building facade/roof edge, or a sky anchor over open areas)
 const candAnchors = [];
-function findAnchor(preferSide) {
-  headingVec(tmpV);
-  const fx = tmpV.x, fz = tmpV.z;
+function swingDir(out) {
+  // aim = blend of camera look direction and current travel direction, biased by the joystick
+  let dx = Math.sin(camYaw), dz = Math.cos(camYaw);
   const hv = Math.hypot(P.vel.x, P.vel.z);
-  let dx = fx, dz = fz;
-  if (hv > 6) { dx = P.vel.x / hv; dz = P.vel.z / hv; }
-  const list = nearbyBuildings(P.pos.x, P.pos.z, 170);
+  if (hv > 6) {
+    const w = P.state === 'ground' ? 0.25 : 0.5;
+    dx = dx * (1 - w) + (P.vel.x / hv) * w; dz = dz * (1 - w) + (P.vel.z / hv) * w;
+  }
+  const mag = Math.min(1, Math.hypot(input.x, input.y));
+  if (mag > 0.15) {
+    const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -Math.cos(camYaw), rz = Math.sin(camYaw);
+    const jx = fx * input.y + rx * input.x, jz = fz * input.y + rz * input.x;
+    const jl = Math.hypot(jx, jz) || 1;
+    dx = dx * (1 - 0.6 * mag) + (jx / jl) * 0.6 * mag; dz = dz * (1 - 0.6 * mag) + (jz / jl) * 0.6 * mag;
+  }
+  const l = Math.hypot(dx, dz);
+  if (l < 1e-4) { dx = Math.sin(P.yaw); dz = Math.cos(P.yaw); } else { dx /= l; dz /= l; }
+  return out.set(dx, 0, dz);
+}
+function findAnchor(preferSide) {
+  swingDir(tmpV);
+  const dx = tmpV.x, dz = tmpV.z;
+  const list = nearbyBuildings(P.pos.x, P.pos.z, 190);
   let best = null, bestScore = -1e9;
   for (const b of list) {
     const top = b.top;
-    if (top < Math.max(12, P.pos.y - 45)) continue;   // lower buildings ahead are fine: they pull the arc down into the canyon
-    // closest point on footprint to player
+    // the anchor must be clearly above the hero so the web pulls up into a real pendulum arc
+    if (top < P.pos.y + 12) continue;
     const cx = clamp(P.pos.x, b.minX, b.maxX), cz = clamp(P.pos.z, b.minZ, b.maxZ);
-    // choose a point on the face toward the player, near the top, biased toward the forward direction
     let ax, az;
     const inside = cx === P.pos.x && cz === P.pos.z;
     if (inside) {
-      // player is above/over this building: use far edge in travel direction
       ax = clamp(P.pos.x + dx * 30, b.minX, b.maxX); az = clamp(P.pos.z + dz * 30, b.minZ, b.maxZ);
     } else {
       ax = cx; az = cz;
-      // push slightly outward so the anchor sits on the facade
       const ox = P.pos.x - cx, oz = P.pos.z - cz; const ol = Math.hypot(ox, oz) || 1;
       ax += ox / ol * 0.3; az += oz / ol * 0.3;
     }
-    // blend toward the forward corner of the building for a nicer arc line
-    // attach partway up the facade (not always the very top) so arcs swoop through the street canyons
-    // attach near the facade top, but never far above the hero; lower anchors make the hero swoop down between towers
-    const ay = Math.max(8, Math.min(top - 1.5, P.pos.y + 14));
+    const ay = Math.min(top - 1.5, P.pos.y + 34);
     const vx = ax - P.pos.x, vy = ay - P.pos.y, vz = az - P.pos.z;
     const dist = Math.hypot(vx, vy, vz);
-    if (dist < 12 || dist > 150) continue;
+    if (dist < 10 || dist > 160) continue;
     const hd = Math.hypot(vx, vz) || 1;
     const fwd = (vx * dx + vz * dz) / hd;
-    if (fwd < 0.15) continue;
-    const side = (vx * dz - vz * dx) / hd; // lateral offset sign
-    const hvx = vx / dist, hvz = vz / dist;
-    const lateral = Math.abs(hvx * dz - hvz * dx); // sin of angle between rope and travel dir (horizontal)
-    let score = fwd * 2.2 + lateral * 1.6 - Math.max(0, vy) * 0.012 - Math.abs(dist - 60) * 0.01;
-    if (fwd > 0.97) score -= 0.8;
-    if (preferSide && Math.sign(side) === preferSide) score += 0.3;
+    if (fwd < 0.2 && hd > 14) continue;
+    const side = (vx * dz - vz * dx) / hd;
+    const lateral = Math.abs(side);
+    let score = fwd * 2.4 + lateral * 1.2 + Math.min(vy, 40) * 0.02 - Math.abs(dist - 60) * 0.012;
+    if (fwd > 0.985) score -= 0.6;
+    if (preferSide && Math.sign(side) === preferSide) score += 0.35;
     if (score > bestScore) { bestScore = score; best = { x: ax, y: ay, z: az, dist, side }; }
   }
   if (!best) {
-    // open area (park / water / low buildings): forgiving sky anchor ahead and above
-    const d = 55;
-    best = { x: P.pos.x + dx * d * 0.8 + dz * 18, y: P.pos.y + 12, z: P.pos.z + dz * d * 0.8 - dx * 18, dist: 56, side: 1, sky: true };
+    // forgiving fallback over an open street / park / water / above the rooftops: sky anchor ahead and above
+    const d = 50;
+    const sideOff = 10 * (preferSide || 1);
+    best = { x: P.pos.x + dx * d + dz * sideOff, y: P.pos.y + 30, z: P.pos.z + dz * d - dx * sideOff, dist: 58, side: preferSide || 1, sky: true };
   }
+  if (best.y < P.pos.y + 10) best.y = P.pos.y + 10;
   return best;
 }
 
@@ -1246,18 +1247,41 @@ let swingHeld = false;
 let swingAutoReleased = false;
 let swingSideToggle = 1;
 function startSwing() {
+  const fromGround = P.state === 'ground';
   const a = findAnchor(swingSideToggle);
   swingSideToggle = -swingSideToggle;
   P.anchor.set(a.x, a.y, a.z);
+  P.stun = 0;
+  if (fromGround) {
+    // pressing SWING on a street / rooftop always leaps up and attaches right away
+    P.groundRef = null;
+    P.pos.y += 0.6;
+    P.vel.y = Math.max(P.vel.y, 16);
+    swingDir(tmpV);
+    const hs = Math.hypot(P.vel.x, P.vel.z);
+    if (hs < 12) { P.vel.x += tmpV.x * (12 - hs); P.vel.z += tmpV.z * (12 - hs); }
+    P.airTime = 0;
+  } else if (P.state === 'fall') {
+    P.state = 'air';
+  }
   const d = P.pos.distanceTo(P.anchor);
-  const horiz = Math.hypot(P.anchor.x - P.pos.x, P.anchor.z - P.pos.z);
-  P.rope = clamp(Math.min(d * 0.98, horiz * 1.08 + 4), 10, 80);
+  P.rope = clamp(d * 0.99, 10, 95);
+  // smooth re-attach: keep momentum. Only the part of velocity heading straight away from the anchor
+  // (which the taut rope would cancel anyway) is trimmed a little; tangential speed is preserved.
+  tmpV2.copy(P.pos).sub(P.anchor);
+  const dl = tmpV2.length() || 1;
+  tmpV2.multiplyScalar(1 / dl);
+  const radial = P.vel.dot(tmpV2);
+  if (radial > 0) P.vel.addScaledVector(tmpV2, -radial * 0.25);
+  const sp = P.vel.length();
+  if (sp < 16) {
+    swingDir(tmpV);
+    P.vel.addScaledVector(tmpV, 16 - sp);
+    if (!fromGround) P.vel.y += 3;
+  }
   P.swingLow = P.pos.y; P.swingMaxVy = -99;
   P.state = 'swing'; P.swingTime = 0;
   P.swingHand = a.side >= 0 ? -1 : 1;
-  // slight upward lift if nearly stationary (launch from rooftop)
-  const sp = P.vel.length();
-  if (sp < 14) { headingVec(tmpV); P.vel.addScaledVector(tmpV, 10 - sp * 0.5); P.vel.y += 7; }
   webMesh.visible = true; webGlow.visible = !a.sky;
   AudioFX.thwip();
 }
@@ -1340,7 +1364,7 @@ function updatePlayer(dt) {
   if (P.state === 'fall' && P.stun <= 0) P.state = 'air';
   // after an automatic release at the top of an arc, re-attach once you start dropping so holding SWING keeps chaining swings
   if (swingAutoReleased && P.state !== 'swing' && P.vel.y < -2) swingAutoReleased = false;
-  if (swingHeld && !swingAutoReleased && P.state !== 'swing' && P.stun <= 0) startSwing();
+  if (swingHeld && !swingAutoReleased && P.state !== 'swing') startSwing();   // works from ground, air, and mid-fall (even right after a crash)
   if (!swingHeld && P.state === 'swing') releaseSwing(true);
 
   const hSpeed = Math.hypot(P.vel.x, P.vel.z);
@@ -1383,8 +1407,17 @@ function updatePlayer(dt) {
     if (P.state !== 'swing' && P.pos.y > 120) P.vel.y -= 7 * dt;
     const boosting = boostHeld && P.stun <= 0;
 
-    // steering: yaw follows stick, add lateral drift
-    P.yaw += -input.x * (P.state === 'swing' ? 1.5 : 2.0) * dt;
+    // steering: joystick points the CHARACTER toward a camera-relative direction (camera itself is controlled separately)
+    {
+      const mag = Math.min(1, Math.hypot(input.x, input.y));
+      if (mag > 0.12) {
+        const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -Math.cos(camYaw), rz = Math.sin(camYaw);
+        const mx = fx * input.y + rx * input.x, mz = fz * input.y + rz * input.x;
+        const wantYaw = Math.atan2(mx, mz);
+        let dd = wantYaw - P.yaw; dd = Math.atan2(Math.sin(dd), Math.cos(dd));
+        P.yaw += dd * damp((P.state === 'swing' ? 2.6 : 3.6) * mag, dt);
+      }
+    }
     if (hSpeed > 2) {
       // steer velocity direction toward heading
       const vAng = Math.atan2(P.vel.x, P.vel.z);
@@ -1456,7 +1489,7 @@ function updatePlayer(dt) {
       P.swingLow = Math.min(P.swingLow, P.pos.y);
       P.swingMaxVy = Math.max(P.swingMaxVy, P.vel.y);
       // auto-release at the top of the upswing keeps things flowing if the player holds forever
-      if ((P.swingTime > 1.0 && P.swingMaxVy > 6 && P.vel.y < P.swingMaxVy * 0.3 && P.vel.y > -2) || (P.swingTime > 0.6 && P.pos.y > P.anchor.y - 8 && P.vel.y < 4)) {
+      if ((P.swingTime > 1.0 && P.swingMaxVy > 6 && P.vel.y < P.swingMaxVy * 0.3 && P.vel.y > -2) || (P.swingTime > 1.2 && P.pos.y > P.anchor.y - 6 && P.vel.y < 4)) {
         releaseSwing(true); swingAutoReleased = true;
       }
     }
@@ -1798,7 +1831,8 @@ function updateRingHint() {
 /* ------------------------------------------------------------------ */
 let camInit = false;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
-let camYaw = 0, camRoll = 0, orbitT = 0;
+let camYaw = 0, camPitch = 0.08, camRoll = 0, orbitT = 0;
+let camLookId = null, camLookLX = 0, camLookLY = 0, camManualT = 0; // manual camera drag state
 let shakeT = 0;
 function updateCamera(dt) {
   const w = window.innerWidth, h = window.innerHeight;
@@ -1821,13 +1855,22 @@ function updateCamera(dt) {
     if (hv > 4) desiredYaw = Math.atan2(P.vel.x, P.vel.z);
   }
   let dy = desiredYaw - camYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-  camYaw += dy * damp(3.2, dt);
+  const camDragging = camLookId !== null;
+  if (camManualT > 0) camManualT -= dt;
+  // gentle auto-follow behind the travel direction only when the player isn't dragging the camera (and after a short cooldown)
+  if (!camDragging && camManualT <= 0) {
+    camYaw += dy * damp(1.8, dt);
+    const wantPitch = P.state === 'ground' ? 0.08 : clamp(0.08 - P.vel.y * 0.006, -0.12, 0.3);
+    camPitch += (wantPitch - camPitch) * damp(1.2, dt);
+  }
 
   const sf = clamp(sp / 70, 0, 1);
   const dist = 8.0 + sf * 4.5 + (P.state === 'ground' ? -0.5 : 0);
   const height = 3.2 + sf * 1.0;
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
-  const desired = tmpV.set(P.pos.x - fx * dist, P.pos.y + height - clamp(P.vel.y * 0.08, -2, 3), P.pos.z - fz * dist);
+  // orbit behind the hero: pitch > 0 puts the camera higher and looks down
+  const cp = Math.cos(camPitch), spi = Math.sin(camPitch);
+  const desired = tmpV.set(P.pos.x - fx * dist * cp, P.pos.y + height + dist * spi - clamp(P.vel.y * 0.08, -2, 3), P.pos.z - fz * dist * cp);
 
   // keep camera out of buildings: if desired point is inside a building, raise it
   const arr = nearbyBuildings(desired.x, desired.z, 2);
@@ -1836,7 +1879,7 @@ function updateCamera(dt) {
   }
   if (desired.y < 1.5) desired.y = 1.5;
 
-  if (!camInit) { camPos.copy(desired); camInit = true; camYaw = desiredYaw; }
+  if (!camInit) { camPos.copy(desired); camInit = true; camYaw = desiredYaw; camPitch = 0.08; camManualT = 0; }
   camPos.lerp(desired, damp(6, dt));
   camera.position.copy(camPos);
   if (shakeT > 0) {
@@ -1846,7 +1889,8 @@ function updateCamera(dt) {
     camera.position.y += (Math.random() - 0.5) * m;
     camera.position.z += (Math.random() - 0.5) * m;
   }
-  const look = tmpV2.set(P.pos.x + fx * (8 + sf * 8), P.pos.y + 1.2 + clamp(P.vel.y * 0.12, -4, 4), P.pos.z + fz * (8 + sf * 8));
+  const lookD = 8 + sf * 8;
+  const look = tmpV2.set(P.pos.x + fx * lookD * cp, P.pos.y + 1.2 - lookD * spi * 0.8 + clamp(P.vel.y * 0.12, -4, 4), P.pos.z + fz * lookD * cp);
   camLook.lerp(look, camLook.lengthSq() === 0 ? 1 : damp(8, dt));
   camera.up.set(0, 1, 0);
   camera.lookAt(camLook);
@@ -1894,58 +1938,81 @@ function drawSpeedLines(dt, sp) {
 /* ------------------------------------------------------------------ */
 /* Input                                                               */
 /* ------------------------------------------------------------------ */
-const dpadEl = document.getElementById('dpad');
+const joyEl = document.getElementById('joystick');
+const joyKnob = document.getElementById('joyKnob');
 const swingBtn = document.getElementById('swingBtn');
 const boostBtn = document.getElementById('boostBtn');
 const jumpBtn = document.getElementById('jumpBtn');
-let dpadId = null;
+let joyId = null;
 const swingIds = new Set();
 const boostIds = new Set();
 let boostHeld = false;
-const dpadArms = {};
-dpadEl.querySelectorAll('.arm').forEach((el) => { dpadArms[el.dataset.d] = el; });
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-// D-pad: tap a direction or slide the thumb across the pad without lifting
-function dpadUpdate(x, y) {
-  const r = dpadEl.getBoundingClientRect();
-  const dx = (x - (r.left + r.width / 2)) / (r.width / 2);
-  const dy = (y - (r.top + r.height / 2)) / (r.height / 2);
-  const dead = 0.18;
-  let ix = Math.abs(dx) < dead ? 0 : clamp(dx, -1, 1);
-  let iy = Math.abs(dy) < dead ? 0 : clamp(-dy, -1, 1);
-  // when sliding, keep diagonals but snap near-axis touches to pure directions
-  if (Math.abs(ix) < 0.38 && iy !== 0) ix = 0;
-  if (Math.abs(iy) < 0.38 && ix !== 0) iy = 0;
+// Analog joystick (bottom-left): controls character movement / steering direction, never the camera
+function joyUpdate(x, y) {
+  const r = joyEl.getBoundingClientRect();
+  const R = r.width / 2;
+  let dx = x - (r.left + R), dy = y - (r.top + R);
+  const d = Math.hypot(dx, dy);
+  const maxD = R * 0.72;
+  if (d > maxD) { dx *= maxD / d; dy *= maxD / d; }
+  joyKnob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+  let ix = dx / maxD, iy = -dy / maxD;
+  const m = Math.hypot(ix, iy);
+  if (m < 0.1) { ix = 0; iy = 0; }
+  else { const k = Math.min(1, (m - 0.1) / 0.9) / m; ix *= k; iy *= k; }
   input.x = ix; input.y = iy;
-  dpadArms.l.classList.toggle('on', ix < -0.1);
-  dpadArms.r.classList.toggle('on', ix > 0.1);
-  dpadArms.u.classList.toggle('on', iy > 0.1);
-  dpadArms.d.classList.toggle('on', iy < -0.1);
 }
-function dpadClear() {
-  dpadId = null;
+function joyClear() {
+  joyId = null;
+  joyEl.classList.remove('active');
+  joyKnob.style.transform = 'translate(0px,0px)';
   if (!(keys.l || keys.r || keys.u || keys.d)) { input.x = 0; input.y = 0; }
-  for (const k in dpadArms) dpadArms[k].classList.remove('on');
 }
-dpadEl.addEventListener('pointerdown', (e) => {
+joyEl.addEventListener('pointerdown', (e) => {
   e.preventDefault(); e.stopPropagation();
   if (mode !== 'play') return;
   AudioFX.init();
-  dpadId = e.pointerId;
-  try { dpadEl.setPointerCapture(e.pointerId); } catch (err) {}
-  dpadUpdate(e.clientX, e.clientY);
+  joyId = e.pointerId;
+  joyEl.classList.add('active');
+  try { joyEl.setPointerCapture(e.pointerId); } catch (err) {}
+  joyUpdate(e.clientX, e.clientY);
 });
-dpadEl.addEventListener('pointermove', (e) => {
-  if (e.pointerId !== dpadId) return;
+joyEl.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== joyId) return;
   e.preventDefault();
-  dpadUpdate(e.clientX, e.clientY);
+  joyUpdate(e.clientX, e.clientY);
 });
-const dpadEnd = (e) => { if (e.pointerId === dpadId) dpadClear(); };
-dpadEl.addEventListener('pointerup', dpadEnd);
-dpadEl.addEventListener('pointercancel', dpadEnd);
-dpadEl.addEventListener('lostpointercapture', dpadEnd);
+const joyEnd = (e) => { if (e.pointerId === joyId) joyClear(); };
+joyEl.addEventListener('pointerup', joyEnd);
+joyEl.addEventListener('pointercancel', joyEnd);
+window.addEventListener('pointerup', joyEnd);
+window.addEventListener('pointercancel', joyEnd);
+
+// Camera look: drag anywhere on the open screen (the canvas sits under the UI; controls capture their own pointers)
+canvas.addEventListener('pointerdown', (e) => {
+  if (mode !== 'play') return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (camLookId !== null) return;
+  AudioFX.init();
+  camLookId = e.pointerId; camLookLX = e.clientX; camLookLY = e.clientY;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== camLookId || mode !== 'play') return;
+  const dx = e.clientX - camLookLX, dy = e.clientY - camLookLY;
+  camLookLX = e.clientX; camLookLY = e.clientY;
+  const k = 0.0042 * (window.innerWidth < 520 ? 1.25 : 1);
+  camYaw -= dx * k;
+  camPitch = clamp(camPitch + dy * k * 0.8, -0.55, 0.95);
+});
+const camLookEnd = (e) => { if (e.pointerId === camLookId) { camLookId = null; camManualT = 1.4; } };
+canvas.addEventListener('pointerup', camLookEnd);
+canvas.addEventListener('pointercancel', camLookEnd);
+window.addEventListener('pointerup', camLookEnd);
+window.addEventListener('pointercancel', camLookEnd);
 
 // SWING (hold)
 function setSwingBtn(on) { swingHeld = on; swingBtn.classList.toggle('active', on); }
@@ -1956,6 +2023,8 @@ swingBtn.addEventListener('pointerdown', (e) => {
   swingIds.add(e.pointerId);
   try { swingBtn.setPointerCapture(e.pointerId); } catch (err) {}
   setSwingBtn(true);
+  swingAutoReleased = false;
+  if (P.state !== 'swing') startSwing();   // attach right away, no waiting for the next frame
 });
 const swingEnd = (e) => {
   if (!swingIds.has(e.pointerId)) return;
@@ -1964,7 +2033,8 @@ const swingEnd = (e) => {
 };
 swingBtn.addEventListener('pointerup', swingEnd);
 swingBtn.addEventListener('pointercancel', swingEnd);
-swingBtn.addEventListener('lostpointercapture', swingEnd);
+window.addEventListener('pointerup', swingEnd);
+window.addEventListener('pointercancel', swingEnd);
 
 // BOOST (hold)
 function setBoost(on) {
@@ -1988,7 +2058,8 @@ const boostEnd = (e) => {
 };
 boostBtn.addEventListener('pointerup', boostEnd);
 boostBtn.addEventListener('pointercancel', boostEnd);
-boostBtn.addEventListener('lostpointercapture', boostEnd);
+window.addEventListener('pointerup', boostEnd);
+window.addEventListener('pointercancel', boostEnd);
 
 // JUMP: on ground/rooftop leap high; mid-air quick forward web-zip
 function doJump() {
@@ -2041,13 +2112,12 @@ window.addEventListener('keyup', (e) => {
 });
 function updateKeyStick() {
   if (keys.l || keys.r || keys.u || keys.d) { input.x = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); input.y = (keys.u ? 1 : 0) - (keys.d ? 1 : 0); }
-  else if (dpadId === null) { input.x = 0; input.y = 0; }
+  else if (joyId === null) { input.x = 0; input.y = 0; }
 }
 // mouse on the canvas: left hold = swing, right click = jump/zip
 canvas.addEventListener('mousedown', (e) => {
   if (mode !== 'play') return;
   AudioFX.init();
-  if (e.button === 0) { swingIds.add('mouse'); setSwingBtn(true); }
   if (e.button === 2) doJump();
 });
 window.addEventListener('mouseup', (e) => {
@@ -2128,7 +2198,8 @@ function startGame() {
 function releaseAllControls() {
   swingHeld = false; swingIds.clear(); swingBtn.classList.remove('active');
   boostIds.clear(); keys.boost = false; setBoost(false);
-  dpadClear();
+  joyClear();
+  camLookId = null;
 }
 function rooftopReset() {
   respawn();
@@ -2282,7 +2353,7 @@ window.__skyline = {
     const v = P.vel.clone().normalize();
     return { state: P.state, head: head.toArray(), chest: chest.toArray(), backY: -chest.y, headDotVel: head.dot(v), vel: P.vel.toArray(), y: P.pos.y, speed: P.vel.length() };
   },
-  debugSwing() { return [swingHeld, swingAutoReleased, P.stun.toFixed(2)].join('/'); }, perf() { return { gfxMode, pr: renderer.getPixelRatio(), fps: fpsShown }; }
+  debugSwing() { return [swingHeld, swingAutoReleased, P.stun.toFixed(2)].join('/'); }, cam() { return { yaw: camYaw, pitch: camPitch, lookId: camLookId, manualT: camManualT }; }, get input() { return { x: input.x, y: input.y }; }, perf() { return { gfxMode, pr: renderer.getPixelRatio(), fps: fpsShown }; }
 };
 
 /* ------------------------------------------------------------------ */
